@@ -1,0 +1,286 @@
+@using TTTA.Areas.Student.Models.Schedule
+@model StudentScheduleViewModel
+
+@{
+    Layout = "_StudentLayout";
+    ViewData["Title"] = "Lịch học";
+
+    var summary = Model.Summary;
+    var previousWeek = Model.WeekOffset - 1;
+    var nextWeek = Model.WeekOffset + 1;
+    var nextSchedule = Model.NextSchedule;
+}
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section class="flex flex-col gap-3 rounded-2xl border border-slate-200/60 bg-white/60 p-4 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Student</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3">
+                    <path d="m9 18 6-6-6-6" />
+                </svg>
+                <span class="text-primary-700">Lịch học</span>
+            </div>
+            <h1 class="text-xl font-bold text-slate-900">Kế hoạch học tập trong tuần</h1>
+            <p class="max-w-2xl text-xs text-slate-500">
+                Theo dõi lịch học đã đăng ký, phòng học, giảng viên phụ trách và các lưu ý cần chuẩn bị trước khi đến lớp.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a asp-area="Student" asp-controller="Schedule" asp-action="Index" asp-route-weekOffset="@previousWeek" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+                Tuần trước
+            </a>
+
+            <a asp-area="Student" asp-controller="Schedule" asp-action="Index" asp-route-weekOffset="0" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors @(Model.WeekOffset == 0 ? "bg-slate-900 text-white hover:bg-slate-800" : "border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50")">
+                Tuần hiện tại
+            </a>
+
+            <a asp-area="Student" asp-controller="Schedule" asp-action="Index" asp-route-weekOffset="@nextWeek" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                Tuần sau
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5">
+                    <path d="m9 18 6-6-6-6" />
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    @if (!Model.HasStudentProfile)
+    {
+        <section class="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-800">
+            Tài khoản hiện chưa có hồ sơ học viên, nên chưa thể hiển thị lịch đã đăng ký.
+        </section>
+    }
+
+    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Buổi học tuần này</p>
+            <p class="mt-3 text-2xl font-bold text-slate-950">@summary.TotalSessions.ToString("00")</p>
+            <p class="mt-1 text-xs text-slate-500">Gồm lịch đã vào lớp và lịch chờ xếp lớp</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Buổi kế tiếp</p>
+            <p class="mt-3 text-2xl font-bold text-slate-950">@summary.NearestSessionTime</p>
+            <p class="mt-1 text-xs text-slate-500">@summary.NearestSessionDayText, @summary.NearestSessionClassName</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Chờ xếp lớp</p>
+            <p class="mt-3 text-2xl font-bold text-amber-600">@summary.PendingRegistrations.ToString("00")</p>
+            <p class="mt-1 text-xs text-slate-500">Các lịch đã đăng ký nhưng chưa vào lớp chính thức</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Khung ngày</p>
+            <p class="mt-3 text-2xl font-bold text-slate-950">@summary.WeekDayRangeText</p>
+            <p class="mt-1 text-xs text-slate-500">Lịch học từ @summary.WeekRangeText</p>
+        </article>
+    </section>
+
+    <section class="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
+        <div class="space-y-5">
+            <article class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                <div class="border-b border-slate-100 bg-slate-50/50 px-4 py-3">
+                    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 class="text-sm font-semibold text-slate-900">Lịch học trong tuần</h2>
+                            <p class="text-xs text-slate-500">Hiển thị theo từng ngày để bạn dễ theo dõi buổi học và ghi chú đi kèm.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-primary-100 bg-primary-50 px-3 py-1 text-[11px] font-semibold text-primary-700">
+                            <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                            Cập nhật từ dữ liệu đăng ký
+                        </span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <div class="min-w-[880px]">
+                        <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50/80">
+                            @foreach (var day in Model.WeekDays)
+                            {
+                                <div class="px-4 py-3 text-center">
+                                    <p class="text-[11px] font-semibold uppercase text-slate-500">@day.DayText</p>
+                                    <p class="mt-1 text-[11px] font-medium @(day.IsToday ? "text-primary-700" : "text-slate-400")">@day.DateText</p>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="grid grid-cols-7 divide-x divide-slate-200 bg-white">
+                            @foreach (var day in Model.WeekDays)
+                            {
+                                <div class="min-h-[360px] space-y-3 p-3 @(day.DayOrder % 2 == 0 ? "bg-slate-50/50" : "bg-white")">
+                                    @if (day.Items.Any())
+                                    {
+                                        @foreach (var item in day.Items)
+                                        {
+                                            <div class="rounded-xl border p-3 @item.CardClass">
+                                                <p class="text-[11px] font-semibold uppercase @item.AccentClass">@item.TimeText</p>
+                                                <p class="mt-2 text-sm font-semibold text-slate-900">@item.CourseName</p>
+                                                <p class="mt-1 text-xs text-slate-500">@item.ClassName</p>
+                                                <p class="mt-2 text-xs text-slate-600">@item.RoomText</p>
+                                                <p class="mt-1 text-xs text-slate-600">Giảng viên: @item.TeacherName</p>
+                                                <p class="mt-3 text-xs font-medium @item.AccentClass">@item.NoteText</p>
+                                                <span class="mt-3 inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold @item.StatusClass">@item.StatusText</span>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="flex h-full min-h-[160px] items-center justify-center rounded-xl border border-dashed border-slate-200 text-center text-[11px] text-slate-400">
+                                            Chưa có lịch
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                <div class="border-b border-slate-100 bg-slate-50/50 px-4 py-3">
+                    <h2 class="text-sm font-semibold text-slate-900">Danh sách buổi học</h2>
+                    <p class="text-xs text-slate-500">Tóm tắt các buổi học trong tuần theo thứ tự thời gian.</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-[13px]">
+                        <thead class="border-b border-slate-200/60 bg-slate-50/80 text-xs font-semibold uppercase text-slate-500">
+                            <tr>
+                                <th class="px-4 py-3">Buổi học</th>
+                                <th class="px-4 py-3">Thời gian</th>
+                                <th class="px-4 py-3">Phòng</th>
+                                <th class="px-4 py-3">Trạng thái</th>
+                                <th class="px-4 py-3">Lưu ý</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-600">
+                            @if (Model.WeeklySchedules.Any())
+                            {
+                                @foreach (var item in Model.WeeklySchedules)
+                                {
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="px-4 py-3">
+                                            <div class="font-semibold text-slate-900">@item.CourseName</div>
+                                            <div class="text-[11px] text-slate-500">@item.DayText • @item.ClassName</div>
+                                        </td>
+                                        <td class="px-4 py-3">@item.TimeText</td>
+                                        <td class="px-4 py-3">@item.RoomText</td>
+                                        <td class="px-4 py-3">
+                                            <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold @item.StatusClass">@item.StatusText</span>
+                                        </td>
+                                        <td class="px-4 py-3 text-xs">@item.NoteText</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+                                        Hiện chưa có lịch học nào trong tuần đang xem.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </div>
+
+        <div class="space-y-5">
+            <section class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Buổi học tiếp theo</h2>
+                    <p class="mt-1 text-xs text-slate-500">Thông tin cần chuẩn bị cho buổi học gần nhất.</p>
+                </div>
+
+                @if (nextSchedule != null)
+                {
+                    <div class="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-4">
+                        <p class="text-[11px] font-semibold uppercase text-amber-700">@nextSchedule.DayText, @nextSchedule.TimeText</p>
+                        <h3 class="mt-2 text-lg font-semibold text-slate-950">@nextSchedule.CourseName</h3>
+                        <div class="mt-3 space-y-2 text-sm text-slate-600">
+                            <p>@nextSchedule.RoomText</p>
+                            <p>Giảng viên: @nextSchedule.TeacherName</p>
+                            <p>Lưu ý: @nextSchedule.NoteText</p>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                            <a asp-area="Student" asp-controller="Course" asp-action="Index" class="inline-flex flex-1 items-center justify-center rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800">
+                                Xem khóa học
+                            </a>
+                            <a asp-area="Student" asp-controller="Dashboard" asp-action="Index" class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                                Tổng quan
+                            </a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                        Chưa có buổi học sắp tới trong tuần đang xem.
+                    </div>
+                }
+            </section>
+
+            <section class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Việc cần làm</h2>
+                    <p class="mt-1 text-xs text-slate-500">Những đầu việc cần chuẩn bị trong tuần này.</p>
+                </div>
+
+                <div class="mt-4 space-y-3">
+                    @if (nextSchedule != null)
+                    {
+                        <div class="rounded-lg bg-slate-50 p-3">
+                            <p class="text-sm font-medium text-slate-900">Kiểm tra lịch trước buổi @nextSchedule.DayText</p>
+                            <p class="mt-1 text-xs leading-5 text-slate-500">@nextSchedule.CourseName • @nextSchedule.TimeText • @nextSchedule.RoomText</p>
+                        </div>
+                    }
+
+                    @if (Model.TodaySchedules.Any())
+                    {
+                        <div class="rounded-lg bg-slate-50 p-3">
+                            <p class="text-sm font-medium text-slate-900">Hôm nay có @Model.TodaySchedules.Count buổi học</p>
+                            <p class="mt-1 text-xs leading-5 text-slate-500">Chuẩn bị tài liệu và đến lớp trước giờ học 10 phút.</p>
+                        </div>
+                    }
+
+                    @if (summary.PendingRegistrations > 0)
+                    {
+                        <div class="rounded-lg bg-slate-50 p-3">
+                            <p class="text-sm font-medium text-slate-900">Theo dõi lịch chờ xếp lớp</p>
+                            <p class="mt-1 text-xs leading-5 text-slate-500">Có @summary.PendingRegistrations lịch đã đăng ký đang chờ trung tâm xác nhận lớp và phòng học.</p>
+                        </div>
+                    }
+
+                    @if (nextSchedule == null && !Model.TodaySchedules.Any() && summary.PendingRegistrations == 0)
+                    {
+                        <div class="rounded-lg bg-slate-50 p-3">
+                            <p class="text-sm font-medium text-slate-900">Chưa có việc cần chuẩn bị</p>
+                            <p class="mt-1 text-xs leading-5 text-slate-500">Khi có lịch học, hệ thống sẽ hiển thị các lưu ý tại đây.</p>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <section class="rounded-xl border border-slate-200/60 bg-slate-900 p-4 text-white shadow-sm">
+                <p class="text-[11px] font-semibold uppercase text-blue-200">Đăng ký thêm</p>
+                <h2 class="mt-2 text-lg font-semibold text-white">Mở rộng lộ trình học</h2>
+                <p class="mt-3 text-sm leading-6 text-slate-300">
+                    Bạn có thể xem thêm khóa học phù hợp nếu còn khung thời gian trống trong tuần.
+                </p>
+                <a asp-area="Student" asp-controller="Course" asp-action="Index" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-900 transition hover:bg-slate-100">
+                    Xem khóa học phù hợp
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </a>
+            </section>
+        </div>
+    </section>
+</div>

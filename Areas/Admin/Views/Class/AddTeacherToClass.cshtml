@@ -1,0 +1,173 @@
+@using TTTA.Areas.Admin.Models.Class
+@{
+    ViewData["Title"] = "Lớp học";
+    ViewData["NavId"] = "classes";
+}
+@model AddTeacherClassViewModel
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section
+        class="flex flex-col gap-3 rounded-2xl border border-slate-200/60 bg-white/60 p-4 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Admin</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                </svg>
+                <span class="text-brand-600">Lớp học</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                </svg>
+                <span class="text-slate-900">Phân công giáo viên</span>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">Phân công giáo viên cho lớp</h1>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a asp-area="Admin" asp-controller="Class" asp-action="Index"
+               class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"
+                     aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+                Quay lại danh sách lớp
+            </a>
+        </div>
+    </section>
+
+    <section class="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_320px]">
+        <div class="space-y-5">
+
+            <!-- FORM 1: Chọn lớp bằng GET -->
+            <form asp-area="Admin" asp-controller="Class" asp-action="AddTeacherToClass" method="get">
+                <div class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                    <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+                        <h2 class="text-sm font-semibold text-slate-900">Thông tin phân công</h2>
+                        <p class="mt-1 text-xs text-slate-500">Thiết lập nhanh thông tin lớp trước khi chọn giáo viên.</p>
+                    </div>
+
+                    <div class="grid gap-4 p-4">
+                        <label>
+                            <span class="mb-1.5 block text-xs font-medium text-slate-700">Lớp học</span>
+                            <select name="ClassId" onchange="this.form.submit()"
+                                    class="w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                                <option value="">-- Chọn lớp --</option>
+                                @foreach (var item in Model.ClassItemViews)
+                                {
+                                    @if (Model.SelectedClassId == item.Id)
+                                    {
+                                        <option value="@item.Id" selected>@item.ClassName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@item.Id">@item.ClassName</option>
+                                    }
+                                }
+                            </select>
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <!-- FORM 2: Phân công giáo viên bằng POST -->
+            <form asp-area="Admin" asp-controller="Class" asp-action="AddTeacherToClass" method="post" class="space-y-5">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ClassId" value="@Model.SelectedClassId" />
+
+                <div class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                    <div class="flex flex-col gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 class="text-sm font-semibold text-slate-900">Chọn giáo viên</h2>
+                            <p class="mt-1 text-xs text-slate-500">Ưu tiên giáo viên có chuyên môn phù hợp và lịch trống.</p>
+                        </div>
+                        <label class="relative w-full sm:w-64">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                 class="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                                 aria-hidden="true">
+                                <path d="m21 21-4.34-4.34" />
+                                <circle cx="11" cy="11" r="8" />
+                            </svg>
+                            <input
+                                class="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 py-2 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                                placeholder="Tìm kiếm giáo viên" />
+                        </label>
+                    </div>
+
+                    <div class="space-y-2 p-4">
+                        @if (!Model.SelectedClassId.HasValue)
+                        {
+                            <div class="rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-600">
+                                Vui lòng chọn lớp trước khi phân công giáo viên.
+                            </div>
+                        }
+                        else if (Model.TeacherItemViews == null || !Model.TeacherItemViews.Any())
+                        {
+                            <div class="rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-600">
+                                Không còn giáo viên phù hợp cho lớp này.
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.TeacherItemViews)
+                            {
+                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-colors hover:border-emerald-200 hover:bg-slate-50/50">
+                                    <input type="radio" name="TeacherId" value="@item.TeacherId"
+                                           class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                                    <div class="flex-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <p class="text-[13px] font-semibold text-slate-900">@item.TeacherName</p>
+                                            <span class="rounded-md border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600">
+                                                Sẵn sàng
+                                            </span>
+                                        </div>
+                                    </div>
+                                </label>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2">
+                    <a asp-area="Admin" asp-controller="Class" asp-action="Index"
+                       class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                        Hủy
+                    </a>
+                    <button type="submit"
+                            class="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand-500/20 transition-all hover:from-brand-700 hover:to-indigo-700">
+                        Phân công giáo viên
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="space-y-5">
+            <div class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+                    <h2 class="text-sm font-semibold text-slate-900">Danh sách kiểm tra</h2>
+                </div>
+
+                <div class="space-y-3 p-4">
+                    <div class="rounded-lg bg-slate-50 px-3 py-3">
+                        <p class="text-xs leading-5 text-slate-600">
+                            Xác nhận chuyên môn của giáo viên phù hợp với trình độ của khóa học.
+                        </p>
+                    </div>
+                    <div class="rounded-lg bg-slate-50 px-3 py-3">
+                        <p class="text-xs leading-5 text-slate-600">
+                            Kiểm tra khối lượng giảng dạy để tránh trùng lịch.
+                        </p>
+                    </div>
+                    <div class="rounded-lg bg-slate-50 px-3 py-3">
+                        <p class="text-xs leading-5 text-slate-600">
+                            Thông báo cho bộ phận vận hành sau khi hoàn tất phân công.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </section>
+</div>

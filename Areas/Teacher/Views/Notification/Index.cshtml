@@ -1,0 +1,98 @@
+@using TTTA.Areas.Teacher.Models.Notification
+@model NotificationIndexViewModel
+
+@{
+    ViewData["Title"] = "Thông báo";
+    ViewData["NavId"] = "notification";
+
+    string GetReadClass(bool isRead) => isRead
+        ? "border-emerald-100 bg-emerald-50 text-emerald-700"
+        : "border-amber-100 bg-amber-50 text-amber-700";
+}
+
+<div class="mx-auto max-w-5xl space-y-5">
+    <section class="rounded-2xl border border-slate-200/60 bg-white/70 p-5 shadow-sm backdrop-blur-md">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Giáo viên</span>
+                    <span class="text-slate-300">/</span>
+                    <span class="text-primary-700">Thông báo</span>
+                </div>
+                <h1 class="mt-1 text-xl font-bold text-slate-950">Thông báo của tôi</h1>
+                <p class="mt-1 text-xs text-slate-500">Các cập nhật từ trung tâm dành cho giáo viên và lớp bạn phụ trách.</p>
+            </div>
+            <form asp-area="Teacher" asp-controller="Notification" asp-action="MarkAllRead" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                    Đánh dấu đã đọc
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section class="grid gap-3 sm:grid-cols-4">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Tổng</p>
+            <p class="mt-2 text-2xl font-semibold text-slate-950">@Model.Summary.TotalItems</p>
+        </article>
+        <article class="rounded-xl border border-amber-100 bg-amber-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-amber-700">Chưa đọc</p>
+            <p class="mt-2 text-2xl font-semibold text-amber-900">@Model.Summary.UnreadCount</p>
+        </article>
+        <article class="rounded-xl border border-emerald-100 bg-emerald-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-emerald-700">Đã đọc</p>
+            <p class="mt-2 text-2xl font-semibold text-emerald-900">@Model.Summary.ReadCount</p>
+        </article>
+        <article class="rounded-xl border border-blue-100 bg-blue-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-blue-700">Hôm nay</p>
+            <p class="mt-2 text-2xl font-semibold text-blue-900">@Model.Summary.TodayCount</p>
+        </article>
+    </section>
+
+    <section class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+        <form method="get" asp-area="Teacher" asp-controller="Notification" asp-action="Index" class="flex flex-wrap gap-2">
+            <select name="status" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700">
+                <option value="">Tất cả trạng thái</option>
+                <option value="Unread" selected="@(Model.Status == "Unread")">Chưa đọc</option>
+                <option value="Read" selected="@(Model.Status == "Read")">Đã đọc</option>
+            </select>
+            <select name="type" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700">
+                <option value="">Tất cả loại</option>
+                <option value="System" selected="@(Model.Type == "System")">Hệ thống</option>
+                <option value="Schedule" selected="@(Model.Type == "Schedule")">Lịch học</option>
+                <option value="Course" selected="@(Model.Type == "Course")">Khóa học</option>
+                <option value="Attendance" selected="@(Model.Type == "Attendance")">Điểm danh</option>
+            </select>
+            <button type="submit" class="rounded-lg bg-primary-600 px-4 py-2 text-[13px] font-semibold text-white">Lọc</button>
+        </form>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+        <div class="divide-y divide-slate-100">
+            @if (Model.Items.Any())
+            {
+                foreach (var item in Model.Items)
+                {
+                    <a href="@item.OpenUrl" class="block px-4 py-3 transition hover:bg-slate-50">
+                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="rounded-md border px-2 py-0.5 text-[11px] font-semibold @item.TypeClass">@item.TypeText</span>
+                                    <span class="rounded-md border px-2 py-0.5 text-[11px] font-semibold @GetReadClass(item.IsRead)">@(item.IsRead ? "Đã đọc" : "Chưa đọc")</span>
+                                </div>
+                                <p class="mt-2 text-sm font-semibold text-slate-950">@item.Title</p>
+                                <p class="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">@item.Content</p>
+                            </div>
+                            <span class="shrink-0 text-[11px] text-slate-400">@item.CreatedAtText</span>
+                        </div>
+                    </a>
+                }
+            }
+            else
+            {
+                <div class="px-4 py-10 text-center text-sm text-slate-500">Chưa có thông báo phù hợp.</div>
+            }
+        </div>
+    </section>
+</div>

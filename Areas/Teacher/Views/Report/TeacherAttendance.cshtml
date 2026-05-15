@@ -1,0 +1,155 @@
+@using TTTA.Areas.Teacher.Models.Report
+@model TeacherAttendanceViewModel
+
+@{
+    ViewData["Title"] = "Chấm công giáo viên";
+    ViewData["NavId"] = "report";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <section class="flex flex-col gap-3 rounded-2xl border border-slate-200/60 bg-white/70 p-5 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <a asp-area="Teacher" asp-controller="Report" asp-action="Index" class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 transition hover:bg-slate-200">
+                    Báo cáo
+                </a>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3 w-3">
+                    <path d="m9 18 6-6-6-6" />
+                </svg>
+                <span class="text-primary-700">Chấm công giáo viên</span>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">Lớp dạy hôm nay</h1>
+            <p class="max-w-2xl text-xs text-slate-500">
+                Chọn lớp đang dạy trong hôm nay để chấm công vào hoặc chấm công ra theo thời điểm thực tế. Chỉ được chấm công ra khi đã hết giờ học của buổi đó.
+            </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600 shadow-sm">
+            @Model.Summary.WorkingDateText
+        </div>
+    </section>
+
+    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Ngày làm việc</p>
+            <p class="mt-3 text-2xl font-bold text-slate-950">@Model.Summary.WorkingDateText</p>
+            <p class="mt-1 text-xs text-slate-500">Chấm công theo ngày hiện tại</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Giờ hiện tại</p>
+            <p id="liveClock" class="mt-3 text-2xl font-bold text-slate-950">@Model.Summary.CurrentTimeText</p>
+            <p class="mt-1 text-xs text-slate-500">Mốc thời gian để ghi nhận công</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Lớp hôm nay</p>
+            <p class="mt-3 text-2xl font-bold text-slate-950">@Model.Summary.TotalClasses</p>
+            <p class="mt-1 text-xs text-slate-500">Các ca dạy cần xác nhận</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Trạng thái</p>
+            <p class="mt-3 text-2xl font-bold text-slate-950">@Model.Summary.OverallStatusText</p>
+            <p class="mt-1 text-xs text-slate-500">@Model.Summary.OverallStatusNote</p>
+        </article>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200/60 bg-white shadow-sm">
+        <div class="border-b border-slate-100 bg-slate-50/60 px-5 py-4">
+            <h2 class="text-sm font-semibold text-slate-900">Danh sách lớp dạy trong ngày</h2>
+            <p class="text-xs text-slate-500">Mỗi lớp chỉ cần thao tác chấm công vào và chấm công ra theo đúng thời gian thực tế.</p>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-[13px]">
+                <thead class="border-b border-slate-200/60 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3">Lớp dạy</th>
+                        <th class="px-4 py-3">Thời gian</th>
+                        <th class="px-4 py-3">Phòng</th>
+                        <th class="px-4 py-3">Trạng thái</th>
+                        <th class="px-4 py-3 text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr class="hover:bg-slate-50/50">
+                                <td class="px-4 py-3">
+                                    <div class="font-semibold text-slate-900">@item.ClassName</div>
+                                    <div class="text-[11px] text-slate-500">@item.CourseName • @item.StudentCount học sinh</div>
+                                    <div class="mt-1 text-[11px] text-slate-400">Vào: @item.CheckInAtText • Ra: @item.CheckOutAtText</div>
+                                </td>
+                                <td class="px-4 py-3">@item.TimeText</td>
+                                <td class="px-4 py-3">@item.RoomName</td>
+                                <td class="px-4 py-3">
+                                    <span class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold @item.StatusClass">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                                        @item.StatusText
+                                    </span>
+                                    <div class="mt-1 text-[11px] text-slate-500">@item.ActionHint</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="flex justify-end gap-2">
+                                        <form method="post" asp-area="Teacher" asp-controller="Report" asp-action="TeacherAttendance" class="inline-flex">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="ClassId" value="@item.ClassId" />
+                                            <input type="hidden" name="AttendanceDate" value="@item.AttendanceDate.ToString("yyyy-MM-dd")" />
+                                            <input type="hidden" name="ActionType" value="CheckIn" />
+                                            <button type="submit"
+                                                    class="rounded-lg px-3 py-1.5 text-xs font-semibold transition @(item.AllowCheckIn ? "bg-emerald-600 text-white hover:bg-emerald-700" : "border border-slate-200 bg-white text-slate-400 cursor-not-allowed")"
+                                                    disabled="@(!item.AllowCheckIn)">
+                                                Chấm công vào
+                                            </button>
+                                        </form>
+
+                                        <form method="post" asp-area="Teacher" asp-controller="Report" asp-action="TeacherAttendance" class="inline-flex">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="ClassId" value="@item.ClassId" />
+                                            <input type="hidden" name="AttendanceDate" value="@item.AttendanceDate.ToString("yyyy-MM-dd")" />
+                                            <input type="hidden" name="ActionType" value="CheckOut" />
+                                            <button type="submit"
+                                                    class="rounded-lg px-3 py-1.5 text-xs font-semibold transition @(item.AllowCheckOut ? "bg-blue-600 text-white hover:bg-blue-700" : "border border-slate-200 bg-white text-slate-400 cursor-not-allowed")"
+                                                    disabled="@(!item.AllowCheckOut)">
+                                                Chấm công ra
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+                                Hôm nay bạn chưa có lớp dạy nào để chấm công.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function () {
+        const liveClock = document.getElementById("liveClock");
+        if (!liveClock) return;
+
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, "0");
+            const minutes = String(now.getMinutes()).padStart(2, "0");
+            const seconds = String(now.getSeconds()).padStart(2, "0");
+            liveClock.textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        updateClock();
+        window.setInterval(updateClock, 1000);
+    })();
+</script>

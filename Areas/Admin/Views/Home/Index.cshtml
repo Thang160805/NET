@@ -1,0 +1,443 @@
+@using System.Globalization
+@using TTTA.Areas.Admin.Models.Home
+@model AdminHomeViewModel
+
+@{
+    ViewData["Title"] = "Tổng quan";
+    ViewData["NavId"] = "dashboard";
+
+    string FormatMoney(decimal value)
+    {
+        return value.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) + " đ";
+    }
+
+    string FormatPercent(decimal value)
+    {
+        var prefix = value > 0 ? "+" : "";
+        return prefix + value.ToString("0.#", CultureInfo.InvariantCulture) + "%";
+    }
+
+    string ProgressStyle(int value)
+    {
+        value = Math.Max(0, Math.Min(100, value));
+        return "width: " + value + "%";
+    }
+
+    string ActivityBadgeClass(string type)
+    {
+        return type switch
+        {
+            "payment" => "bg-emerald-50 text-emerald-600 border-emerald-100",
+            "attendance" => "bg-slate-100 text-slate-600 border-slate-200",
+            "report" => "bg-indigo-50 text-indigo-600 border-indigo-100",
+            "consultation" => "bg-amber-50 text-amber-600 border-amber-100",
+            _ => "bg-blue-50 text-blue-600 border-blue-100"
+        };
+    }
+
+    string GrowthClass(decimal value)
+    {
+        return value >= 0 ? "text-emerald-600" : "text-rose-600";
+    }
+}
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section class="rounded-2xl border border-slate-200/60 bg-white/70 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Admin</span>
+                    <span class="text-slate-300">/</span>
+                    <span class="text-brand-600">Tổng quan</span>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-950">Bảng điều khiển trung tâm</h1>
+                <p class="max-w-2xl text-xs leading-5 text-slate-500">
+                    Theo dõi hoạt động hằng ngày, doanh thu, xu hướng ghi danh và các cập nhật gần đây trong một màn hình tổng hợp.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <a asp-area="Admin" asp-controller="Report" asp-action="Index"
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5">
+                        <path d="M12 15V3" />
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <path d="m7 10 5 5 5-5" />
+                    </svg>
+                    Xuất file
+                </a>
+                <a asp-area="Admin" asp-controller="Class" asp-action="CreateClass"
+                   class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand-500/20 transition-all hover:from-brand-700 hover:to-indigo-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5">
+                        <path d="M5 12h14" />
+                        <path d="M12 5v14" />
+                    </svg>
+                    Tạo lớp học
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <article class="group relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+            <div class="absolute right-0 top-0 p-4 opacity-10 transition-opacity group-hover:opacity-20">
+                <svg class="h-16 w-16 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 14c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                </svg>
+            </div>
+            <div class="relative z-10 flex h-full flex-col justify-between">
+                <div class="mb-2 flex items-center justify-between">
+                    <p class="text-xs font-medium text-slate-500">Tổng số học viên</p>
+                    <div class="rounded-lg bg-blue-50 p-1.5 text-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <circle cx="9" cy="7" r="4" />
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-900">@Model.Summary.TotalStudents</h3>
+                    <p class="mt-0.5 flex items-center gap-0.5 text-[11px] font-medium @GrowthClass(Model.Summary.StudentGrowthPercent)">
+                        @FormatPercent(Model.Summary.StudentGrowthPercent)
+                        <span class="font-normal text-slate-400">so với tháng trước</span>
+                    </p>
+                </div>
+            </div>
+        </article>
+
+        <article class="group relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+            <div class="absolute right-0 top-0 p-4 opacity-5 transition-opacity group-hover:opacity-10">
+                <svg class="h-16 w-16 text-slate-800" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+                </svg>
+            </div>
+            <div class="relative z-10 flex h-full flex-col justify-between">
+                <div class="mb-2 flex items-center justify-between">
+                    <p class="text-xs font-medium text-slate-500">Tổng số giáo viên</p>
+                    <div class="rounded-lg bg-slate-100 p-1.5 text-slate-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                            <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+                            <path d="M22 10v6" />
+                            <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-900">@Model.Summary.TotalTeachers</h3>
+                    <p class="mt-0.5 text-[11px] font-medium text-slate-500">
+                        <span class="text-slate-700">@Model.Summary.NewTeachersThisMonth</span> giáo viên mới trong tháng
+                    </p>
+                </div>
+            </div>
+        </article>
+
+        <article class="group relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+            <div class="absolute right-0 top-0 p-4 opacity-10 transition-opacity group-hover:opacity-20">
+                <svg class="h-16 w-16 text-emerald-500" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" />
+                </svg>
+            </div>
+            <div class="relative z-10 flex h-full flex-col justify-between">
+                <div class="mb-2 flex items-center justify-between">
+                    <p class="text-xs font-medium text-slate-500">Lớp đang hoạt động</p>
+                    <div class="rounded-lg bg-emerald-50 p-1.5 text-emerald-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                            <path d="M12 7v14" />
+                            <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-900">@Model.Summary.ActiveClasses</h3>
+                    <p class="mt-0.5 text-[11px] font-medium text-slate-500">
+                        <span class="text-emerald-600">@Model.Summary.TodayClasses</span> lớp diễn ra hôm nay
+                    </p>
+                </div>
+            </div>
+        </article>
+
+        <article class="group relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+            <div class="absolute right-0 top-0 p-4 opacity-10 transition-opacity group-hover:opacity-20">
+                <svg class="h-16 w-16 text-amber-500" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+                </svg>
+            </div>
+            <div class="relative z-10 flex h-full flex-col justify-between">
+                <div class="mb-2 flex items-center justify-between">
+                    <p class="text-xs font-medium text-slate-500">Doanh thu tháng</p>
+                    <div class="rounded-lg bg-amber-50 p-1.5 text-amber-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+                            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-900">@FormatMoney(Model.Summary.MonthRevenue)</h3>
+                    <p class="mt-0.5 flex items-center gap-0.5 text-[11px] font-medium @GrowthClass(Model.Summary.RevenueGrowthPercent)">
+                        @FormatPercent(Model.Summary.RevenueGrowthPercent)
+                        <span class="font-normal text-slate-400">so với tháng trước</span>
+                    </p>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="grid gap-4 lg:grid-cols-5">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm lg:col-span-3">
+            <div class="mb-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Tổng quan doanh thu</h2>
+                    <p class="text-xs text-slate-500">Xu hướng doanh thu theo 6 tháng gần nhất.</p>
+                </div>
+                <div class="flex rounded-lg bg-slate-100 p-0.5 text-[10px] font-medium text-slate-600">
+                    <span class="rounded-md bg-white px-2.5 py-1 text-slate-900 shadow-sm">6 tháng</span>
+                </div>
+            </div>
+            <div class="h-[14rem] w-full">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm lg:col-span-2">
+            <div class="mb-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Phân bổ học viên</h2>
+                    <p class="text-xs text-slate-500">Theo cấp độ hoặc chương trình học.</p>
+                </div>
+                <span class="rounded-md border border-brand-100 bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-600">@Model.QuarterText</span>
+            </div>
+            <div class="h-[14rem] w-full">
+                <canvas id="studentChart"></canvas>
+            </div>
+        </article>
+    </section>
+
+    <section class="grid gap-4 lg:grid-cols-3">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm lg:col-span-2">
+            <div class="mb-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Hoạt động gần đây</h2>
+                    <p class="text-xs text-slate-500">Các cập nhật mới nhất từ ghi danh, học phí, điểm danh và báo cáo.</p>
+                </div>
+                <a asp-area="Admin" asp-controller="Report" asp-action="Index" class="flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700">
+                    Xem báo cáo
+                </a>
+            </div>
+
+            <div class="space-y-3">
+                @if (Model.RecentActivities.Count > 0)
+                {
+                    @foreach (var item in Model.RecentActivities)
+                    {
+                        <a href="@(string.IsNullOrWhiteSpace(item.Url) ? "#" : item.Url)" class="group flex gap-3 rounded-lg transition hover:bg-slate-50">
+                            <div class="flex flex-col items-center">
+                                <div class="z-10 flex h-8 w-8 items-center justify-center rounded-full border @ActivityBadgeClass(item.Type)">
+                                    @if (item.Type == "payment")
+                                    {
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v-1" />
+                                        </svg>
+                                    }
+                                    else if (item.Type == "attendance")
+                                    {
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    }
+                                    else if (item.Type == "report")
+                                    {
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-6" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17V7" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17v-3" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18" />
+                                        </svg>
+                                    }
+                                    else if (item.Type == "consultation")
+                                    {
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h7" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 2v6" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5h6" />
+                                        </svg>
+                                    }
+                                    else
+                                    {
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                            <circle cx="9" cy="7" r="4" />
+                                        </svg>
+                                    }
+                                </div>
+                                <div class="mt-1 h-full w-px bg-slate-100 group-last:hidden"></div>
+                            </div>
+                            <div class="flex-1 pb-3">
+                                <div class="mb-0.5 flex items-start justify-between">
+                                    <p class="text-sm font-semibold text-slate-900">@item.Title</p>
+                                    <span class="ml-2 whitespace-nowrap text-[10px] text-slate-400">@item.TimeText</span>
+                                </div>
+                                <p class="text-xs leading-5 text-slate-500">@item.Description</p>
+                            </div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-xs text-slate-500">
+                        Chưa có hoạt động mới để hiển thị.
+                    </div>
+                }
+            </div>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm">
+            <div class="mb-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Kiểm tra hệ thống</h2>
+                    <p class="text-xs text-slate-500">Tình trạng vận hành.</p>
+                </div>
+                <span class="flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold @(Model.SystemStatus.IsHealthy ? "border-emerald-100 bg-emerald-50 text-emerald-600" : "border-amber-100 bg-amber-50 text-amber-700")">
+                    <span class="h-1.5 w-1.5 rounded-full @(Model.SystemStatus.IsHealthy ? "bg-emerald-500" : "bg-amber-500")"></span>
+                    @(Model.SystemStatus.IsHealthy ? "Ổn định" : "Cần theo dõi")
+                </span>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <div class="mb-1.5 flex justify-between text-xs">
+                        <span class="font-medium text-slate-600">Nhật ký điểm danh</span>
+                        <span class="font-bold text-slate-900">@Model.SystemStatus.AttendanceLogPercent%</span>
+                    </div>
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full bg-slate-800" style="@ProgressStyle(Model.SystemStatus.AttendanceLogPercent)"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="mb-1.5 flex justify-between text-xs">
+                        <span class="font-medium text-slate-600">Thu học phí</span>
+                        <span class="font-bold text-slate-900">@Model.SystemStatus.TuitionCollectionPercent%</span>
+                    </div>
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full bg-brand-500" style="@ProgressStyle(Model.SystemStatus.TuitionCollectionPercent)"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="mb-1.5 flex justify-between text-xs">
+                        <span class="font-medium text-slate-600">Cập nhật nội dung</span>
+                        <span class="font-bold text-slate-900">@Model.SystemStatus.ContentUpdatePercent%</span>
+                    </div>
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full bg-slate-400" style="@ProgressStyle(Model.SystemStatus.ContentUpdatePercent)"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <div class="rounded-lg border border-slate-100 bg-slate-50 p-3 text-center">
+                    <p class="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">Chờ xử lý</p>
+                    <p class="text-xl font-bold text-slate-900">@Model.SystemStatus.PendingItems</p>
+                </div>
+                <div class="rounded-lg border border-slate-100 bg-slate-50 p-3 text-center">
+                    <p class="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">Bản nháp</p>
+                    <p class="text-xl font-bold text-slate-900">@Model.SystemStatus.DraftItems</p>
+                </div>
+            </div>
+        </article>
+    </section>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const revenueLabels = @Html.Raw(Model.RevenueLabelsJson);
+        const revenueData = @Html.Raw(Model.RevenueDataJson);
+        const studentLabelsRaw = @Html.Raw(Model.StudentLabelsJson);
+        const studentDataRaw = @Html.Raw(Model.StudentDataJson);
+
+        const revenueElement = document.getElementById('revenueChart');
+        if (revenueElement && typeof Chart !== 'undefined') {
+            new Chart(revenueElement, {
+                type: 'line',
+                data: {
+                    labels: revenueLabels,
+                    datasets: [{
+                        label: 'Doanh thu',
+                        data: revenueData,
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#2563eb'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#64748b', font: { size: 10 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#e2e8f0' },
+                            ticks: {
+                                color: '#64748b',
+                                font: { size: 10 },
+                                callback: function (value) {
+                                    return Number(value).toLocaleString('vi-VN');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const studentLabels = studentLabelsRaw.length > 0 ? studentLabelsRaw : ['Chưa có dữ liệu'];
+        const studentData = studentDataRaw.length > 0 ? studentDataRaw : [1];
+        const studentElement = document.getElementById('studentChart');
+
+        if (studentElement && typeof Chart !== 'undefined') {
+            new Chart(studentElement, {
+                type: 'doughnut',
+                data: {
+                    labels: studentLabels,
+                    datasets: [{
+                        data: studentData,
+                        backgroundColor: studentDataRaw.length > 0
+                            ? ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b']
+                            : ['#e2e8f0'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 10,
+                                color: '#64748b',
+                                font: { size: 10 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>

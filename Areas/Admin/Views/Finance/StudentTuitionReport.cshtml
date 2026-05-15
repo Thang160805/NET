@@ -1,0 +1,202 @@
+@model TTTA.Areas.Admin.Models.Finance.FinanceStudentTuitionReportViewModel
+
+@{
+    ViewData["Title"] = "Thống kê học phí";
+    ViewData["NavId"] = "finance";
+}
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <a asp-area="Admin" asp-controller="Finance" asp-action="Index" class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 transition hover:bg-slate-200">Tài chính</a>
+                    <span class="text-brand-600">Thống kê học phí</span>
+                </div>
+                <h1 class="mt-2 text-xl font-bold tracking-tight text-slate-950">Học phí theo khóa học và lớp học</h1>
+                <p class="mt-1 max-w-2xl text-xs leading-5 text-slate-500">
+                    Theo dõi từng học viên đã nạp bao nhiêu, còn lại bao nhiêu và lần nạp gần nhất theo khóa hoặc lớp.
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <a asp-area="Admin" asp-controller="Finance" asp-action="CreateStudentPayment"
+                   class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100">
+                    Nhập học phí
+                </a>
+                <a asp-area="Admin" asp-controller="Finance" asp-action="Index"
+                   class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                    Quay lại tài chính
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+        <form method="get" asp-area="Admin" asp-controller="Finance" asp-action="StudentTuitionReport" class="grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+            <label>
+                <span class="mb-1.5 block text-xs font-medium text-slate-700">Khóa học</span>
+                <select id="CourseId" name="courseId" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                    <option value="">Tất cả khóa học</option>
+                    @foreach (var course in Model.CourseOptions)
+                    {
+                        <option value="@course.Id" selected="@(Model.CourseId == course.Id)">
+                            @course.CourseCode - @course.CourseName
+                        </option>
+                    }
+                </select>
+            </label>
+            <label>
+                <span class="mb-1.5 block text-xs font-medium text-slate-700">Lớp học</span>
+                <select id="ClassId" name="classId" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                    <option value="">Tất cả lớp học</option>
+                    @foreach (var item in Model.ClassOptions)
+                    {
+                        <option value="@item.Id" data-course-id="@item.CourseId" selected="@(Model.ClassId == item.Id)">
+                            @item.ClassName - @item.CourseName
+                        </option>
+                    }
+                </select>
+            </label>
+            <div class="flex gap-2">
+                <button type="submit" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">
+                    Xem dữ liệu
+                </button>
+                <a asp-area="Admin" asp-controller="Finance" asp-action="StudentTuitionReport"
+                   class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                    Xóa lọc
+                </a>
+            </div>
+        </form>
+    </section>
+
+    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-xl border border-blue-100 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Học viên</p>
+            <h3 class="mt-2 text-2xl font-semibold text-slate-950">@Model.StudentCount</h3>
+            <p class="mt-3 text-xs text-blue-600">Theo bộ lọc khóa/lớp hiện tại</p>
+        </article>
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Tổng học phí</p>
+            <h3 class="mt-2 text-2xl font-semibold text-slate-950">@Model.TotalExpectedText</h3>
+            <p class="mt-3 text-xs text-slate-500">Theo giá khóa hoặc công nợ đã tạo</p>
+        </article>
+        <article class="rounded-xl border border-emerald-100 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Đã nộp</p>
+            <h3 class="mt-2 text-2xl font-semibold text-emerald-700">@Model.TotalPaidText</h3>
+            <p class="mt-3 text-xs text-emerald-600">Tổng từ các lần nạp</p>
+        </article>
+        <article class="rounded-xl border border-amber-100 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Còn lại</p>
+            <h3 class="mt-2 text-2xl font-semibold text-amber-700">@Model.TotalRemainingText</h3>
+            <p class="mt-3 text-xs text-amber-600">Cần theo dõi thu tiếp</p>
+        </article>
+    </section>
+
+    <section class="rounded-xl border border-slate-200/60 bg-white shadow-sm">
+        <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+            <h2 class="text-lg font-semibold text-slate-950">Danh sách học viên</h2>
+            <p class="mt-1 text-xs text-slate-500">Mỗi dòng thể hiện học phí của một học viên trong khóa hoặc lớp đang lọc.</p>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-[13px]">
+                <thead class="border-b border-slate-200/60 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3">Học viên</th>
+                        <th class="px-4 py-3">Khóa / lớp</th>
+                        <th class="px-4 py-3">Tổng phí</th>
+                        <th class="px-4 py-3">Đã nộp</th>
+                        <th class="px-4 py-3">Còn lại</th>
+                        <th class="px-4 py-3">Lần nạp</th>
+                        <th class="px-4 py-3">Trạng thái</th>
+                        <th class="px-4 py-3 text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                    @if (Model.Rows.Any())
+                    {
+                        @foreach (var item in Model.Rows)
+                        {
+                            <tr class="transition hover:bg-slate-50/70">
+                                <td class="px-4 py-3">
+                                    <div class="font-semibold text-slate-900">@item.StudentName</div>
+                                    <div class="text-[11px] text-slate-500">@item.StudentCode @(string.IsNullOrWhiteSpace(item.Phone) ? "" : "- " + item.Phone)</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="font-medium text-slate-900">@item.CourseCode - @item.CourseName</div>
+                                    <div class="text-[11px] text-slate-500">@item.ClassName</div>
+                                </td>
+                                <td class="px-4 py-3 font-medium text-slate-900">@item.TotalAmountText</td>
+                                <td class="px-4 py-3 font-semibold text-emerald-700">@item.PaidAmountText</td>
+                                <td class="px-4 py-3 font-semibold text-amber-700">@item.RemainingAmountText</td>
+                                <td class="px-4 py-3">
+                                    <div class="font-medium text-slate-900">@item.PaymentCount lần</div>
+                                    <div class="text-[11px] text-slate-500">@item.LatestPaymentText</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold @item.StatusClass">@item.StatusText</span>
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    @if (item.StudentCourseFeeId.HasValue)
+                                    {
+                                        <a asp-area="Admin" asp-controller="Finance" asp-action="StudentPaymentHistory" asp-route-id="@item.StudentCourseFeeId.Value"
+                                           class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                                            Chi tiết
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-area="Admin" asp-controller="Finance" asp-action="CreateStudentPayment"
+                                           class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100">
+                                            Nhập học phí
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="px-4 py-10 text-center text-slate-500">
+                                Chưa có học viên nào theo bộ lọc hiện tại.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<script>
+    (() => {
+        const courseSelect = document.getElementById('CourseId');
+        const classSelect = document.getElementById('ClassId');
+
+        if (!courseSelect || !classSelect) {
+            return;
+        }
+
+        const classOptions = Array.from(classSelect.options);
+
+        const syncClasses = () => {
+            const courseId = courseSelect.value;
+            const selectedClass = classSelect.selectedOptions[0];
+
+            classOptions.forEach(option => {
+                const optionCourseId = option.dataset.courseId || '';
+                const visible = !optionCourseId || !courseId || optionCourseId === courseId;
+                option.hidden = !visible;
+                option.disabled = !visible;
+            });
+
+            if (selectedClass && selectedClass.disabled) {
+                classSelect.value = '';
+            }
+        };
+
+        courseSelect.addEventListener('change', syncClasses);
+        syncClasses();
+    })();
+</script>

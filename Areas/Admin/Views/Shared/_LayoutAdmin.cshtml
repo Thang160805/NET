@@ -1,0 +1,421 @@
+@using Microsoft.AspNetCore.Http
+
+@{
+    var fullName = Context.Session.GetString("AdminFullName") ?? "";
+}
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | Quản Trị Trung Tâm Anh Ngữ TMN</title>
+    <link rel="shortcut icon" href="/Favicon/favicon.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            colors: {
+              brand: {
+                50: '#eff6ff',
+                100: '#dbeafe',
+                500: '#3b82f6',
+                600: '#2563eb',
+                700: '#1d4ed8',
+                900: '#1e3a8a',
+              }
+            }
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="~/admin/assets/css/styles.css" />
+    <style>
+      .app-shell { height: 100vh; overflow: hidden; background-color: #f8fafc; }
+      .sidebar-panel { width: 12.75rem; background-color: #ffffff; border-right: 1px solid #e2e8f0; }
+      .content-panel { height: 100vh; overflow-y: auto; }
+      .nav-item.active { background-color: #eff6ff; color: #2563eb; font-weight: 600; }
+      .nav-item.active svg { color: #2563eb; }
+      body.sidebar-open { overflow: hidden; }
+
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+      ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+      .account-dropdown { display: none; transform: translateY(-10px); opacity: 0; transition: all 0.2s ease-in-out; }
+      .account-menu:hover .account-dropdown, .account-dropdown:hover { display: block; transform: translateY(0); opacity: 1; }
+    </style>
+  </head>
+  <body data-page="@(ViewData["NavId"])" class="text-slate-900 font-sans selection:bg-brand-500 selection:text-white">
+    <div class="app-shell flex">
+      <div id="sidebarOverlay" class="sidebar-overlay hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 lg:hidden"></div>
+
+      <aside id="sidebarPanel" class="sidebar-panel z-40 shrink-0 flex flex-col fixed inset-y-0 left-0 transform -translate-x-full lg:relative lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl lg:shadow-none">
+        <div class="flex items-center gap-2 px-3 py-3 border-b border-slate-100">
+          <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-indigo-600 shadow-sm shadow-brand-500/20">
+            <svg viewBox="0 0 640 640" class="h-3 w-3 text-white" aria-hidden="true" fill="currentColor">
+              <path d="M80 259.8L289.2 345.9C299 349.9 309.4 352 320 352C330.6 352 341 349.9 350.8 345.9L593.2 246.1C602.2 242.4 608 233.7 608 224C608 214.3 602.2 205.6 593.2 201.9L350.8 102.1C341 98.1 330.6 96 320 96C309.4 96 299 98.1 289.2 102.1L46.8 201.9C37.8 205.6 32 214.3 32 224L32 520C32 533.3 42.7 544 56 544C69.3 544 80 533.3 80 520L80 259.8zM128 331.5L128 448C128 501 214 544 320 544C426 544 512 501 512 448L512 331.4L369.1 390.3C353.5 396.7 336.9 400 320 400C303.1 400 286.5 396.7 270.9 390.3L128 331.4z" />
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[11px] font-bold text-slate-900 truncate">Trung tâm Anh ngữ TMN</p>
+            <p class="text-[8px] text-slate-500 uppercase tracking-[0.18em] font-semibold">Quản trị</p>
+          </div>
+          <button id="sidebarClose" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 lg:hidden" aria-label="Đóng menu">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="flex-1 py-3 px-2 space-y-1">
+           <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "dashboard" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg>
+              <span>Tổng quan</span>
+           </a>
+           <a asp-area="Admin" asp-controller="Teacher" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "teachers" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>
+              <span>Giáo viên</span>
+           </a>
+           <a asp-area="Admin" asp-controller="Student" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "students" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg>
+              <span>Học viên</span>
+           </a>
+           <a asp-area="Admin" asp-controller="Course" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "courses" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0">
+                 <path d="M2 3h6a4 4 0 0 1 4 4v14a4 4 0 0 0-4-4H2z" />
+                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a4 4 0 0 1 4-4h6z" />
+              </svg>
+              <span>Khóa học</span>
+           </a>
+           <a asp-area="Admin" asp-controller="Schedule" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "schedule" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0"><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4" /><path d="M3 10h18" /><path d="M8 2v4" /><path d="M17 14h-6" /><path d="M13 18H7" /><path d="M7 14h.01" /><path d="M17 18h.01" /></svg>
+              <span>Lịch học</span>
+           </a>
+           <a asp-area="Admin" asp-controller="Class" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "classes" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M8 21h8" /><path d="M12 17v4" /><circle cx="9" cy="9" r="1.5" /><circle cx="15" cy="9" r="1.5" /><path d="M6.5 14a3.5 3.5 0 0 1 5.5-1.5A3.5 3.5 0 0 1 17.5 14" /></svg>
+              <span>Lớp học</span>
+           </a>
+
+           <a asp-area="Admin" asp-controller="Attendance" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "attendance" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0"><path d="M8 2v4" /><path d="M16 2v4" /><path d="M21 14V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" /><path d="M3 10h18" /><path d="m16 20 2 2 4-4" /></svg>
+              <span>Điểm danh</span>
+           </a>
+           <a asp-area="Admin" asp-controller="Finance" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "finance" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>
+              <span>Tài chính</span>
+           </a>
+           <a asp-area="Admin" asp-controller="Website" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "website" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>
+              <span>Trang web</span>
+           </a>
+
+           <div class="pt-4 pb-1">
+             <p class="px-3 text-[8px] font-bold uppercase tracking-[0.24em] text-slate-400">Hệ thống</p>
+           </div>
+
+           <a asp-area="Admin" asp-controller="Report" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "reports" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
+              <span>Báo cáo</span>
+           </a>
+           <a asp-area="Admin" asp-controller="Consultation" asp-action="Index" class="nav-item @(ViewData["NavId"]?.ToString() == "consultations" ? "active" : "") flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-600 hover:bg-slate-50 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[15px] w-[15px] shrink-0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h7" /><path d="M17 2v6" /><path d="M14 5h6" /></svg><span>
+            Tư vấn</span></a>
+        </nav>
+      </aside>
+
+      <div class="content-panel min-w-0 flex-1 flex flex-col relative">
+        <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-200/60 shadow-sm h-12">
+          <div class="flex h-full items-center justify-between px-3 lg:px-4">
+            <div class="flex items-center gap-2">
+              <button id="sidebarToggle" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 lg:hidden" aria-label="Mở menu">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                  <path d="M3 6h18" />
+                  <path d="M3 12h18" />
+                  <path d="M3 18h18" />
+                </svg>
+              </button>
+              <div class="hidden md:block lg:hidden">
+                <p class="text-[12px] font-semibold text-slate-900">Quản trị trung tâm</p>
+                <p class="text-[10px] text-slate-500">Điều hướng nhanh</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative" data-notification-root data-summary-url="@Url.Action("Summary", "Notification", new { area = "Admin" })" data-list-url="@Url.Action("Index", "Notification", new { area = "Admin" })">
+                <button type="button" class="relative p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 rounded-md transition-colors" data-notification-toggle title="Thông báo">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg>
+                  <span class="absolute -right-1 -top-1 hidden min-w-[1rem] rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-4 text-white" data-notification-count></span>
+                </button>
+
+                <div class="absolute right-0 top-full z-40 mt-2 hidden w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60" data-notification-dropdown>
+                  <div class="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
+                    <div>
+                      <p class="text-sm font-semibold text-slate-950">Thông báo</p>
+                      <p class="text-[11px] text-slate-500">Cập nhật mới nhất</p>
+                    </div>
+                    <a href="@Url.Action("Index", "Notification", new { area = "Admin" })" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700">Xem tất cả</a>
+                  </div>
+                  <div class="max-h-80 overflow-y-auto" data-notification-list>
+                    <div class="px-4 py-6 text-center text-xs text-slate-500">Đang tải thông báo...</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="w-px h-5 bg-slate-200 mx-1 hidden sm:block"></div>
+
+              <div class="account-menu relative">
+                <button class="flex items-center gap-2.5 rounded-lg hover:bg-slate-100 p-1 pr-2 transition-colors focus:outline-none">
+                  <div class="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-r from-slate-800 to-slate-900 text-[10px] font-bold text-white shadow-sm">
+                    AM
+                  </div>
+                  <div class="hidden text-left md:block">
+                    <p class="text-[12px] font-semibold text-slate-900 leading-tight">@fullName</p>
+                    <p class="text-[9px] text-slate-500 leading-tight">Quản lý</p>
+                  </div>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden h-3.5 w-3.5 text-slate-400 md:block"><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+
+                <div class="account-dropdown absolute right-0 top-full mt-1 w-56 rounded-xl border border-slate-200 bg-white shadow-lg shadow-slate-200/50 py-1.5 z-30">
+                  <div class="px-4 py-2.5 border-b border-slate-100 mb-1 md:hidden">
+                      <p class="text-[13px] font-bold text-slate-900">Anna Morgan</p>
+                      <p class="text-[11px] text-slate-500">anna.morgan@atlas.edu</p>
+                  </div>
+                  <a asp-area="Admin" asp-controller="Home" asp-action="Profile" class="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></svg>
+                    Hồ sơ cá nhân
+                  </a>
+                  <a asp-area="Admin" asp-controller="Home" asp-action="ChangePassword" class="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+                    Đổi mật khẩu
+                  </a>
+                  <div class="h-px bg-slate-100 my-1"></div>
+                  <a asp-area="Admin" asp-controller="Login" asp-action="Logout" class="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-red-600 hover:bg-red-50 transition-colors" data-confirm data-confirm-title="Đăng xuất?" data-confirm-message="Bạn sẽ quay về màn hình đăng nhập." data-confirm-label="Đăng xuất" data-confirm-toast="Đã đăng xuất">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg>
+                    Đăng xuất
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="flex-1 p-3 lg:p-4 overflow-x-hidden">
+          <div class="animate-in fade-in duration-300 slide-in-from-bottom-2">
+            @RenderBody()
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div id="toastStack" class="fixed top-16 right-4 z-[70] flex w-[22rem] max-w-[calc(100vw-2rem)] flex-col gap-2 pointer-events-none"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarPanel = document.getElementById('sidebarPanel');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        if (sidebarToggle && sidebarPanel && sidebarOverlay) {
+            function closeSidebar() {
+                sidebarPanel.classList.add('-translate-x-full');
+                sidebarOverlay.classList.add('hidden');
+                document.body.classList.remove('sidebar-open');
+            }
+
+            function openSidebar() {
+                sidebarPanel.classList.remove('-translate-x-full');
+                sidebarOverlay.classList.remove('hidden');
+                document.body.classList.add('sidebar-open');
+            }
+
+            function toggleSidebar() {
+                const isOpen = !sidebarPanel.classList.contains('-translate-x-full');
+                if (isOpen) closeSidebar();
+                else openSidebar();
+            }
+
+            sidebarToggle.addEventListener('click', toggleSidebar);
+            sidebarClose?.addEventListener('click', closeSidebar);
+            sidebarOverlay.addEventListener('click', closeSidebar);
+
+            document.querySelectorAll('.sidebar-panel .nav-item').forEach(function (item) {
+                item.addEventListener('click', function () {
+                    if (window.innerWidth < 1024) {
+                        closeSidebar();
+                    }
+                });
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) {
+                    sidebarOverlay.classList.add('hidden');
+                    sidebarPanel.classList.remove('-translate-x-full');
+                    document.body.classList.remove('sidebar-open');
+                } else {
+                    sidebarPanel.classList.add('-translate-x-full');
+                }
+            });
+        }
+
+        if (typeof window.showToast !== 'function') {
+            window.showToast = function (message, type) {
+                const toastStack = document.getElementById('toastStack');
+                if (!toastStack || !message) return;
+
+                const isError = type === 'error';
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto flex items-center gap-3 rounded-xl border-l-4 p-4 shadow-lg transform transition-all duration-300 translate-x-full opacity-0 ${
+                    isError ? 'border-red-500 bg-red-50 text-red-800' : 'border-green-500 bg-green-50 text-green-800'
+                }`;
+
+                const icon = isError
+                    ? `<svg class="h-6 w-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+                    : `<svg class="h-6 w-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+
+                toast.innerHTML = `
+                    ${icon}
+                    <div class="flex-1 text-sm font-medium">${message}</div>
+                    <button type="button" class="text-slate-400 transition-colors hover:text-slate-600 focus:outline-none" aria-label="Close toast">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                `;
+
+                const removeToast = function () {
+                    toast.classList.add('translate-x-full', 'opacity-0');
+                    window.setTimeout(function () { toast.remove(); }, 300);
+                };
+
+                toast.querySelector('button')?.addEventListener('click', removeToast);
+                toastStack.appendChild(toast);
+
+                window.setTimeout(function () {
+                    toast.classList.remove('translate-x-full', 'opacity-0');
+                }, 10);
+
+                window.setTimeout(removeToast, 5000);
+            };
+        }
+
+        (function () {
+            const root = document.querySelector('[data-notification-root]');
+            if (!root) return;
+
+            const toggle = root.querySelector('[data-notification-toggle]');
+            const dropdown = root.querySelector('[data-notification-dropdown]');
+            const countBadge = root.querySelector('[data-notification-count]');
+            const list = root.querySelector('[data-notification-list]');
+            const summaryUrl = root.getAttribute('data-summary-url');
+            const listUrl = root.getAttribute('data-list-url') || '#';
+
+            function escapeHtml(value) {
+                return (value || '').replace(/[&<>"']/g, function (char) {
+                    return {
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#39;'
+                    }[char];
+                });
+            }
+
+            function renderNotifications(data) {
+                const unreadCount = data ? (data.unreadCount || data.UnreadCount || 0) : 0;
+                if (countBadge) {
+                    countBadge.textContent = unreadCount > 9 ? '9+' : unreadCount.toString();
+                    countBadge.classList.toggle('hidden', unreadCount <= 0);
+                }
+
+                const items = data ? (data.items || data.Items || []) : [];
+                if (!list) return;
+
+                if (items.length === 0) {
+                    list.innerHTML = '<div class="px-4 py-6 text-center text-xs text-slate-500">Chưa có thông báo mới.</div>';
+                    return;
+                }
+
+                list.innerHTML = items.map(function (item) {
+                    const isRead = item.isRead === true || item.IsRead === true;
+                    const href = escapeHtml(item.openUrl || item.OpenUrl || listUrl);
+                    const dotClass = isRead ? 'bg-slate-300' : 'bg-red-500';
+
+                    return `
+                        <a href="${href}" class="block border-b border-slate-100 px-3 py-3 transition hover:bg-slate-50">
+                            <div class="flex gap-2">
+                                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${dotClass}"></span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">${escapeHtml(item.typeText || item.TypeText || 'Hệ thống')}</span>
+                                        <span class="shrink-0 text-[10px] text-slate-400">${escapeHtml(item.createdAtText || item.CreatedAtText || '')}</span>
+                                    </div>
+                                    <p class="mt-1 truncate text-xs font-semibold text-slate-950">${escapeHtml(item.title || item.Title)}</p>
+                                    <p class="mt-0.5 line-clamp-2 text-[11px] leading-4 text-slate-500">${escapeHtml(item.content || item.Content)}</p>
+                                </div>
+                            </div>
+                        </a>`;
+                }).join('');
+            }
+
+            async function loadNotifications() {
+                if (!summaryUrl) return;
+
+                try {
+                    const response = await fetch(summaryUrl, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+
+                    if (!response.ok) {
+                        if (list) {
+                            list.innerHTML = '<div class="px-4 py-6 text-center text-xs text-red-500">Không tải được thông báo.</div>';
+                        }
+                        return;
+                    }
+
+                    const data = await response.json();
+                    renderNotifications(data);
+                } catch {
+                    if (list) {
+                        list.innerHTML = '<div class="px-4 py-6 text-center text-xs text-red-500">Không tải được thông báo.</div>';
+                    }
+                }
+            }
+
+            toggle?.addEventListener('click', function (event) {
+                event.stopPropagation();
+                dropdown?.classList.toggle('hidden');
+                loadNotifications();
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!root.contains(event.target)) {
+                    dropdown?.classList.add('hidden');
+                }
+            });
+
+            loadNotifications();
+            window.setInterval(loadNotifications, 20000);
+        })();
+
+        (function () {
+            var message = '@Html.Raw(TempData["ToastMessage"]?.ToString()?.Replace("\\", "\\\\").Replace("'", "\\'"))';
+            var type = '@Html.Raw(TempData["ToastType"]?.ToString() ?? "success")';
+
+            if (message) {
+                window.setTimeout(function () { window.showToast(message, type); }, 300);
+            }
+        })();
+    </script>
+  </body>
+</html>

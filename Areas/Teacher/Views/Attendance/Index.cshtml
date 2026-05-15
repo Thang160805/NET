@@ -1,0 +1,461 @@
+@using TTTA.Areas.Teacher.Models.Attendence
+@model AttendanceViewModel
+
+@{
+    ViewData["Title"] = "Điểm danh";
+    ViewData["NavId"] = "attendance";
+
+    var selectedSession = Model.Sessions.FirstOrDefault(x => x.SessionNumber == Model.Filter.SessionNumber);
+    var presentStudents = Model.Students.Where(x => x.DefaultStatus == "CM").ToList();
+    var lateStudents = Model.Students.Where(x => x.DefaultStatus == "M").ToList();
+    var excusedStudents = Model.Students.Where(x => x.DefaultStatus == "CP").ToList();
+    var absentStudents = Model.Students.Where(x => x.DefaultStatus == "KP").ToList();
+    var totalForStats = Math.Max(Model.Summary.TotalStudents, 1);
+    var presentPercent = Model.Summary.PresentStudents * 100 / totalForStats;
+    var latePercent = Model.Summary.LateStudents * 100 / totalForStats;
+    var excusedPercent = Model.Summary.ExcusedStudents * 100 / totalForStats;
+    var absentPercent = Model.Summary.AbsentStudents * 100 / totalForStats;
+    var sessionStatGroups = new[]
+    {
+        new { Title = "Danh sách muộn chi tiết", Students = lateStudents, EmptyText = "Không có học viên đi muộn trong buổi này." },
+        new { Title = "Danh sách có phép chi tiết", Students = excusedStudents, EmptyText = "Không có học viên nghỉ có phép trong buổi này." },
+        new { Title = "Danh sách không phép chi tiết", Students = absentStudents, EmptyText = "Không có học viên nghỉ không phép trong buổi này." }
+    };
+
+    string studentCode(AttendanceStudentResponse student, int index)
+    {
+        return student.StudentId > 0 ? $"SV{student.StudentId:0000}" : $"SV{index + 1:0000}";
+    }
+
+    string statusLabel(string status)
+    {
+        return status switch
+        {
+            "M" => "Muộn",
+            "CP" => "Có phép",
+            "KP" => "Không phép",
+            _ => "Có mặt"
+        };
+    }
+
+    string scoreValue(string status)
+    {
+        return status switch
+        {
+            "CM" => "10",
+            "M" => "8",
+            "KP" => "0",
+            _ => ""
+        };
+    }
+}
+
+<style>
+    .attendance-legacy input[type="radio"] {
+        accent-color: #2f7d32;
+    }
+</style>
+
+<div class="attendance-legacy mx-auto max-w-[1420px] space-y-3 text-[13px] text-slate-700">
+    <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 bg-slate-50 px-4 py-2">
+            <p class="text-[13px] font-semibold text-slate-700">Điểm danh</p>
+        </div>
+
+        <div class="grid gap-3 p-3 xl:grid-cols-[280px_minmax(0,1fr)]">
+            <aside class="border border-slate-200 bg-white">
+                <div class="border-b border-slate-200 bg-slate-50 px-3 py-2">
+                    <p class="text-[13px] font-semibold text-slate-800">Bộ lọc buổi học</p>
+                </div>
+
+                <form method="get" asp-area="Teacher" asp-controller="Attendance" asp-action="Index" class="space-y-3 px-3 py-3">
+                    <div>
+                        <label class="mb-1 block text-[12px] font-semibold text-slate-600">Lớp học phần</label>
+                        <select name="classId" onchange="this.form.submit()" class="w-full border border-slate-300 bg-white px-2.5 py-2 text-[13px] text-slate-700 outline-none focus:border-primary-500">
+                            @if (Model.Classes.Any())
+                            {
+                                @foreach (var item in Model.Classes)
+                                {
+                                    <option value="@item.ClassId" selected="@(Model.Filter.ClassId == item.ClassId)">
+                                        @item.ClassName (@item.CourseCode)
+                                    </option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="">Chưa có lớp phụ trách</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-[12px] font-semibold text-slate-600">Buổi</label>
+                        <select name="sessionNumber" onchange="this.form.submit()" class="w-full border border-slate-300 bg-white px-2.5 py-2 text-[13px] text-slate-700 outline-none focus:border-primary-500">
+                            @if (Model.Sessions.Any())
+                            {
+                                @foreach (var item in Model.Sessions)
+                                {
+                                    <option value="@item.SessionNumber" selected="@(Model.Filter.SessionNumber == item.SessionNumber)">
+                                        @item.SessionName - @item.StudyDate.ToString("dd/MM/yyyy") - @item.TimeText
+                                    </option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="1">Chưa có buổi học</option>
+                            }
+                        </select>
+                        @if (Model.Sessions.Any())
+                        {
+                            <p class="mt-1 text-[11px] text-slate-500">
+                                @(selectedSession?.ScheduleText ?? "Chưa có lịch cho buổi học này")
+                            </p>
+                        }
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-[12px] font-semibold text-slate-600">Thời gian</label>
+                        <input name="attendanceDate" value="@Model.Filter.AttendanceDate.ToString("yyyy-MM-dd")" type="date" readonly class="w-full border border-slate-300 bg-slate-50 px-2.5 py-2 text-[13px] text-slate-700 outline-none" />
+                    </div>
+
+                    <div class="space-y-2 border border-slate-200 bg-slate-50 px-3 py-2.5">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-[12px] text-slate-500">Tổng số</span>
+                            <strong class="text-[13px] text-slate-900">@Model.Summary.TotalStudents</strong>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-[12px] text-slate-500">Có mặt</span>
+                            <strong class="text-[13px] text-emerald-700">@Model.Summary.PresentStudents</strong>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-[12px] text-slate-500">Muộn</span>
+                            <strong class="text-[13px] text-amber-700">@Model.Summary.LateStudents</strong>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-[12px] text-slate-500">Có phép</span>
+                            <strong class="text-[13px] text-sky-700">@Model.Summary.ExcusedStudents</strong>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-[12px] text-slate-500">Không phép</span>
+                            <strong class="text-[13px] text-rose-700">@Model.Summary.AbsentStudents</strong>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="showSessionStatsButton" class="border border-primary-700 bg-primary-700 px-2 py-2 text-[12px] font-semibold text-white transition hover:bg-primary-800">
+                            TK buổi
+                        </button>
+                        <button type="button" id="showTotalStatsButton" class="border border-primary-700 bg-primary-600 px-2 py-2 text-[12px] font-semibold text-white transition hover:bg-primary-700">
+                            TK tổng
+                        </button>
+                    </div>
+                </form>
+            </aside>
+
+            <section class="border border-slate-200 bg-white">
+                <div id="attendanceEntryPanel" class="attendance-view-panel">
+                <div class="border-b border-slate-200 bg-white px-4 py-3">
+                    <div>
+                        <h2 class="text-[18px] font-bold text-slate-900">
+                            Lớp: @Model.SelectedClass.ClassName (@Model.SelectedClass.CourseCode) (@Model.SelectedClass.SessionName)
+                        </h2>
+                        <p class="mt-1 text-[12px] text-slate-500">
+                            @Model.SelectedClass.TeacherName • @Model.SelectedClass.ScheduleText • @Model.Filter.AttendanceDate.ToString("dd/MM/yyyy")
+                        </p>
+                    </div>
+                </div>
+
+                <div class="border-b border-slate-200 bg-slate-50 px-4 py-2">
+                    <div class="flex flex-wrap items-center gap-2 text-[12px]">
+                        <span class="font-medium text-slate-500">CM = Có mặt</span>
+                        <span class="text-slate-300">|</span>
+                        <span class="font-medium text-slate-500">M = Muộn</span>
+                        <span class="text-slate-300">|</span>
+                        <span class="font-medium text-slate-500">CP = Có phép</span>
+                        <span class="text-slate-300">|</span>
+                        <span class="font-medium text-slate-500">KP = Không phép</span>
+                    </div>
+                </div>
+
+                <form method="post" asp-area="Teacher" asp-controller="Attendance" asp-action="Index">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ClassId" value="@Model.Filter.ClassId" />
+                    <input type="hidden" name="SessionNumber" value="@Model.Filter.SessionNumber" />
+                    <input type="hidden" name="AttendanceDate" value="@Model.Filter.AttendanceDate.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="ClassSessionId" value="@selectedSession?.ClassSessionId" />
+                    <input type="hidden" name="IsAttendanceTaken" value="@(selectedSession?.IsAttendanceTaken == true ? "true" : "false")" />
+
+                    <div class="max-h-[430px] overflow-auto">
+                        <table class="min-w-[980px] w-full border-collapse text-[13px]">
+                            <thead class="sticky top-0 z-10 bg-slate-50">
+                                <tr>
+                                    <th rowspan="2" class="border-b border-r border-slate-200 px-3 py-2 text-left font-semibold text-slate-700">STT</th>
+                                    <th rowspan="2" class="border-b border-r border-slate-200 px-3 py-2 text-left font-semibold text-slate-700">Họ và tên</th>
+                                <th colspan="4" class="border-b border-r border-slate-200 px-3 py-2 text-center font-semibold text-slate-700">Điểm danh</th>
+                                    <th rowspan="2" class="border-b border-slate-200 px-3 py-2 text-left font-semibold text-slate-700">Ghi chú</th>
+                                </tr>
+                                <tr>
+                                    <th class="border-b border-r border-slate-200 px-2 py-2 text-center font-semibold text-emerald-700">CM</th>
+                                    <th class="border-b border-r border-slate-200 px-2 py-2 text-center font-semibold text-amber-700">M</th>
+                                    <th class="border-b border-r border-slate-200 px-2 py-2 text-center font-semibold text-sky-700">CP</th>
+                                    <th class="border-b border-r border-slate-200 px-2 py-2 text-center font-semibold text-rose-700">KP</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Students.Any())
+                                {
+                                    @for (var index = 0; index < Model.Students.Count; index++)
+                                    {
+                                        var item = Model.Students[index];
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="border-b border-r border-slate-200 px-3 py-2 align-top text-slate-500">@(index + 1)</td>
+                                            <td class="border-b border-r border-slate-200 px-3 py-2 align-top font-medium text-slate-800">
+                                                <input type="hidden" name="Students[@index].AttendanceId" value="@item.AttendanceId" />
+                                                <input type="hidden" name="Students[@index].StudentId" value="@item.StudentId" />
+                                                @item.StudentName
+                                            </td>
+                                            <td class="border-b border-r border-slate-200 px-2 py-2 text-center">
+                                                <input type="radio" name="Students[@index].Status" value="CM" @(item.DefaultStatus == "CM" ? "checked" : null) />
+                                            </td>
+                                            <td class="border-b border-r border-slate-200 px-2 py-2 text-center">
+                                                <input type="radio" name="Students[@index].Status" value="M" @(item.DefaultStatus == "M" ? "checked" : null) />
+                                            </td>
+                                            <td class="border-b border-r border-slate-200 px-2 py-2 text-center">
+                                                <input type="radio" name="Students[@index].Status" value="CP" @(item.DefaultStatus == "CP" ? "checked" : null) />
+                                            </td>
+                                            <td class="border-b border-r border-slate-200 px-2 py-2 text-center">
+                                                <input type="radio" name="Students[@index].Status" value="KP" @(item.DefaultStatus == "KP" ? "checked" : null) />
+                                            </td>
+                                            <td class="border-b border-slate-200 px-3 py-2">
+                                                <input type="text" name="Students[@index].Note" value="@item.Note" class="w-full border border-slate-200 px-2 py-1.5 text-[13px] outline-none focus:border-primary-500" />
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="8" class="px-4 py-8 text-center text-slate-500">
+                                            Chưa có học viên trong lớp này.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="border-t border-slate-200 bg-white px-4 py-3">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                            <button type="submit" class="inline-flex items-center justify-center border border-primary-700 bg-primary-700 px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-primary-800">
+                                Lưu điểm danh
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                </div>
+
+                <div id="attendanceSessionStatsPanel" class="attendance-view-panel hidden">
+                    <div class="border-b border-slate-200 bg-white px-4 py-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-[18px] font-bold text-slate-900">Thống kê điểm danh buổi</h2>
+                                <p class="mt-1 text-[12px] text-slate-500">
+                                    @Model.SelectedClass.ClassName (@Model.SelectedClass.CourseCode) • @(selectedSession?.SessionName ?? "Chưa có buổi") • @Model.Filter.AttendanceDate.ToString("dd/MM/yyyy")
+                                </p>
+                            </div>
+                            <button type="button" data-attendance-back class="inline-flex items-center justify-center border border-primary-700 bg-primary-700 px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-primary-800">
+                                Quay lại
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid min-h-[520px] gap-4 p-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+                        <div class="space-y-4">
+                            <div class="border border-slate-200 bg-slate-50 p-4">
+                                <p class="text-center text-[13px] font-semibold text-slate-800">Tổng kê điểm danh buổi</p>
+                                <div class="mt-4 space-y-3">
+                                    <div>
+                                        <div class="mb-1 flex items-center justify-between text-[12px]">
+                                            <span class="inline-flex items-center gap-2 text-slate-600"><span class="h-2.5 w-5 bg-emerald-600"></span>Có mặt</span>
+                                            <strong class="text-slate-900">@Model.Summary.PresentStudents</strong>
+                                        </div>
+                                        <div class="h-2 bg-slate-200"><div class="h-2 bg-emerald-600" style="width:@presentPercent%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="mb-1 flex items-center justify-between text-[12px]">
+                                            <span class="inline-flex items-center gap-2 text-slate-600"><span class="h-2.5 w-5 bg-blue-600"></span>Muộn</span>
+                                            <strong class="text-slate-900">@Model.Summary.LateStudents</strong>
+                                        </div>
+                                        <div class="h-2 bg-slate-200"><div class="h-2 bg-blue-600" style="width:@latePercent%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="mb-1 flex items-center justify-between text-[12px]">
+                                            <span class="inline-flex items-center gap-2 text-slate-600"><span class="h-2.5 w-5 bg-amber-500"></span>Có phép</span>
+                                            <strong class="text-slate-900">@Model.Summary.ExcusedStudents</strong>
+                                        </div>
+                                        <div class="h-2 bg-slate-200"><div class="h-2 bg-amber-500" style="width:@excusedPercent%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="mb-1 flex items-center justify-between text-[12px]">
+                                            <span class="inline-flex items-center gap-2 text-slate-600"><span class="h-2.5 w-5 bg-rose-600"></span>Không phép</span>
+                                            <strong class="text-slate-900">@Model.Summary.AbsentStudents</strong>
+                                        </div>
+                                        <div class="h-2 bg-slate-200"><div class="h-2 bg-rose-600" style="width:@absentPercent%"></div></div>
+                                    </div>
+                                </div>
+                                <div class="mt-5 border-t border-slate-200 pt-3 text-center">
+                                    <p class="text-[11px] text-slate-500">Tổng học viên</p>
+                                    <p class="text-2xl font-bold text-slate-900">@Model.Summary.TotalStudents</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            @foreach (var group in sessionStatGroups)
+                            {
+                                <div>
+                                    <h3 class="mb-2 text-[13px] font-semibold text-slate-800">@group.Title</h3>
+                                    <div class="overflow-hidden border border-slate-200">
+                                        <table class="w-full border-collapse text-[12px]">
+                                            <thead class="bg-slate-100">
+                                                <tr>
+                                                    <th class="w-16 border-r border-slate-200 px-3 py-2 text-left font-semibold text-slate-700">TT</th>
+                                                    <th class="border-r border-slate-200 px-3 py-2 text-left font-semibold text-slate-700">Họ tên</th>
+                                                    <th class="w-40 px-3 py-2 text-left font-semibold text-slate-700">Mã sinh viên</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (group.Students.Any())
+                                                {
+                                                    @for (var index = 0; index < group.Students.Count; index++)
+                                                    {
+                                                        var student = group.Students[index];
+                                                        <tr class="bg-white">
+                                                            <td class="border-t border-r border-slate-200 px-3 py-2 text-slate-500">@(index + 1)</td>
+                                                            <td class="border-t border-r border-slate-200 px-3 py-2 font-medium text-slate-800">@student.StudentName</td>
+                                                            <td class="border-t border-slate-200 px-3 py-2 text-slate-600">@studentCode(student, index)</td>
+                                                        </tr>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <tr>
+                                                        <td colspan="3" class="border-t border-slate-200 px-3 py-3 text-center text-slate-500">@group.EmptyText</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div id="attendanceTotalStatsPanel" class="attendance-view-panel hidden">
+                    <div class="border-b border-slate-200 bg-white px-4 py-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" data-attendance-back class="inline-flex items-center justify-center border border-primary-700 bg-primary-700 px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-primary-800">
+                                    Quay lại
+                                </button>
+                                <button type="button" class="inline-flex items-center justify-center border border-sky-700 bg-sky-700 px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-sky-800">
+                                    Xuất excel
+                                </button>
+                            </div>
+                            <p class="text-[12px] text-slate-500">
+                                @Model.SelectedClass.ClassName (@Model.SelectedClass.CourseCode) • @Model.Summary.TotalStudents học viên
+                            </p>
+                        </div>
+                    </div>
+                    <div class="min-h-[520px] overflow-auto p-3">
+                        <table class="min-w-[980px] w-full border-collapse text-[12px]">
+                            <thead class="sticky top-0 z-10 bg-slate-100">
+                                <tr>
+                                    <th class="w-14 border border-slate-200 px-2 py-2 text-left font-semibold text-slate-700">TT</th>
+                                    <th class="border border-slate-200 px-3 py-2 text-left font-semibold text-slate-700">Họ tên</th>
+                                    <th class="w-44 border border-slate-200 px-3 py-2 text-left font-semibold text-slate-700">Mã SV</th>
+                                    <th class="w-36 border border-slate-200 px-3 py-2 text-left font-semibold text-slate-700">Nhận xét</th>
+                                    <th class="w-14 border border-slate-200 px-2 py-2 text-center font-semibold text-primary-700">M</th>
+                                    <th class="w-14 border border-slate-200 px-2 py-2 text-center font-semibold text-amber-700">CP</th>
+                                    <th class="w-14 border border-slate-200 px-2 py-2 text-center font-semibold text-rose-700">KP</th>
+                                    <th class="w-24 border border-slate-200 px-2 py-2 text-center font-semibold text-slate-700">Điểm</th>
+                                    <th class="w-32 border border-slate-200 px-2 py-2 text-left font-semibold text-slate-700"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Students.Any())
+                                {
+                                    @for (var index = 0; index < Model.Students.Count; index++)
+                                    {
+                                        var item = Model.Students[index];
+                                        <tr class="bg-white hover:bg-slate-50">
+                                            <td class="border border-slate-200 px-2 py-2 text-slate-500">@(index + 1)</td>
+                                            <td class="border border-slate-200 px-3 py-2 font-medium text-slate-800">@item.StudentName</td>
+                                            <td class="border border-slate-200 px-3 py-2 text-slate-700">@studentCode(item, index)</td>
+                                            <td class="border border-slate-200 px-3 py-2 text-slate-600">@(string.IsNullOrWhiteSpace(item.Note) ? statusLabel(item.DefaultStatus) : item.Note)</td>
+                                            <td class="border border-slate-200 px-2 py-2 text-center text-primary-700">@(item.DefaultStatus == "M" ? "✓" : "")</td>
+                                            <td class="border border-slate-200 px-2 py-2 text-center text-amber-700">@(item.DefaultStatus == "CP" ? "✓" : "")</td>
+                                            <td class="border border-slate-200 px-2 py-2 text-center text-rose-700">@(item.DefaultStatus == "KP" ? "✓" : "")</td>
+                                            <td class="border border-slate-200 px-2 py-1.5 text-center">
+                                                <input type="text" value="@scoreValue(item.DefaultStatus)" class="h-8 w-16 border border-slate-400 bg-yellow-50 px-2 text-center text-[12px] text-slate-800 outline-none" />
+                                            </td>
+                                            <td class="border border-slate-200 px-2 py-2">
+                                                <button type="button" class="inline-flex items-center gap-1 text-[12px] font-semibold text-slate-600 hover:text-primary-700">
+                                                    <span class="text-primary-700">✎</span>
+                                                    Xem chi tiết
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="9" class="border border-slate-200 px-4 py-8 text-center text-slate-500">
+                                            Chưa có học viên trong lớp này.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function () {
+        const entryPanel = document.getElementById('attendanceEntryPanel');
+        const sessionStatsPanel = document.getElementById('attendanceSessionStatsPanel');
+        const totalStatsPanel = document.getElementById('attendanceTotalStatsPanel');
+        const showSessionStatsButton = document.getElementById('showSessionStatsButton');
+        const showTotalStatsButton = document.getElementById('showTotalStatsButton');
+
+        function showPanel(activePanel) {
+            [entryPanel, sessionStatsPanel, totalStatsPanel].forEach(function (panel) {
+                if (!panel) {
+                    return;
+                }
+
+                panel.classList.toggle('hidden', panel !== activePanel);
+            });
+        }
+
+        showSessionStatsButton?.addEventListener('click', function () {
+            showPanel(sessionStatsPanel);
+        });
+
+        showTotalStatsButton?.addEventListener('click', function () {
+            showPanel(totalStatsPanel);
+        });
+
+        document.querySelectorAll('[data-attendance-back]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                showPanel(entryPanel);
+            });
+        });
+    })();
+</script>

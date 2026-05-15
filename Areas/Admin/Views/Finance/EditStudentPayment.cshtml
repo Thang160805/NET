@@ -1,0 +1,96 @@
+@using System.Globalization
+@model TTTA.Areas.Admin.Models.Finance.FinanceEditStudentPaymentViewModel
+
+@{
+    ViewData["Title"] = "Sửa lần nạp học phí";
+    ViewData["NavId"] = "finance";
+    var invariantCulture = CultureInfo.InvariantCulture;
+}
+
+<div class="mx-auto max-w-4xl space-y-5">
+    <section class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <a asp-area="Admin" asp-controller="Finance" asp-action="Index" class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 transition hover:bg-slate-200">Tài chính</a>
+                    <a asp-area="Admin" asp-controller="Finance" asp-action="StudentPaymentHistory" asp-route-id="@Model.Request.StudentCourseFeeId" class="text-slate-500 transition hover:text-brand-600">Lịch sử nạp</a>
+                    <span class="text-brand-600">Sửa lần nạp</span>
+                </div>
+                <h1 class="mt-2 text-xl font-bold tracking-tight text-slate-950">Sửa lần nạp học phí</h1>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Sau khi lưu, tổng đã nộp của công nợ học phí sẽ được tính lại theo lịch sử nạp.</p>
+            </div>
+            <a asp-area="Admin" asp-controller="Finance" asp-action="StudentPaymentHistory" asp-route-id="@Model.Request.StudentCourseFeeId"
+               class="inline-flex w-fit items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                Quay lại lịch sử
+            </a>
+        </div>
+    </section>
+
+    <section class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+        <div class="grid gap-3 sm:grid-cols-3">
+            <div class="sm:col-span-3">
+                <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Học viên</p>
+                <h2 class="mt-1 text-lg font-semibold text-slate-950">@Model.Fee.StudentName</h2>
+                <p class="mt-1 text-xs text-slate-500">@Model.Fee.StudentCode - @Model.Fee.CourseCode - @Model.Fee.CourseName</p>
+            </div>
+            <div class="rounded-lg bg-slate-50 px-3 py-2">
+                <p class="text-xs text-slate-500">Tổng phí</p>
+                <p class="mt-1 font-semibold text-slate-900">@Model.Fee.TotalAmountText</p>
+            </div>
+            <div class="rounded-lg bg-slate-50 px-3 py-2">
+                <p class="text-xs text-slate-500">Đã nộp</p>
+                <p class="mt-1 font-semibold text-emerald-700">@Model.Fee.PaidAmountText</p>
+            </div>
+            <div class="rounded-lg bg-slate-50 px-3 py-2">
+                <p class="text-xs text-slate-500">Còn lại</p>
+                <p class="mt-1 font-semibold text-amber-700">@Model.Fee.RemainingAmountText</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm">
+        <form method="post" asp-area="Admin" asp-controller="Finance" asp-action="EditStudentPayment" class="grid gap-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@Model.Request.Id" />
+            <input type="hidden" name="StudentCourseFeeId" value="@Model.Request.StudentCourseFeeId" />
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <label>
+                    <span class="mb-1.5 block text-xs font-medium text-slate-700">Số tiền nạp</span>
+                    <input name="Amount" type="number" min="0" step="1000"
+                           value="@Model.Request.Amount.ToString("0.##", invariantCulture)"
+                           class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                </label>
+                <label>
+                    <span class="mb-1.5 block text-xs font-medium text-slate-700">Ngày nạp</span>
+                    <input name="PaidAt" type="datetime-local"
+                           value="@Model.Request.PaidAt.ToString("yyyy-MM-ddTHH:mm")"
+                           class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                </label>
+            </div>
+
+            <label>
+                <span class="mb-1.5 block text-xs font-medium text-slate-700">Phương thức</span>
+                <select name="PaymentMethod" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                    <option selected="@(Model.Request.PaymentMethod == "Tiền mặt")">Tiền mặt</option>
+                    <option selected="@(Model.Request.PaymentMethod == "Chuyển khoản")">Chuyển khoản</option>
+                    <option selected="@(Model.Request.PaymentMethod == "Momo")">Momo</option>
+                    <option selected="@(Model.Request.PaymentMethod == "Khác")">Khác</option>
+                </select>
+            </label>
+
+            <label>
+                <span class="mb-1.5 block text-xs font-medium text-slate-700">Ghi chú</span>
+                <textarea name="Note" rows="3" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">@Model.Request.Note</textarea>
+            </label>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <a asp-area="Admin" asp-controller="Finance" asp-action="StudentPaymentHistory" asp-route-id="@Model.Request.StudentCourseFeeId"
+                   class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Hủy</a>
+                <button type="submit" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">
+                    Lưu thay đổi
+                </button>
+            </div>
+        </form>
+    </section>
+</div>

@@ -1,0 +1,263 @@
+@using System.Globalization
+@model TTTA.Areas.Admin.Models.Finance.FinanceStudentPaymentViewModel
+
+@{
+    ViewData["Title"] = "Nhập học phí";
+    ViewData["NavId"] = "finance";
+    var invariantCulture = CultureInfo.InvariantCulture;
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <section class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <a asp-area="Admin" asp-controller="Finance" asp-action="Index" class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 transition hover:bg-slate-200">Tài chính</a>
+                    <span class="text-brand-600">Nhập học phí</span>
+                </div>
+                <h1 class="mt-2 text-xl font-bold tracking-tight text-slate-950">Ghi nhận tiền học viên nạp</h1>
+                <p class="mt-1 max-w-2xl text-xs leading-5 text-slate-500">
+                    Khi lưu, hệ thống cập nhật công nợ khóa học và tạo lịch sử thanh toán cho học viên.
+                </p>
+            </div>
+            <a asp-area="Admin" asp-controller="Finance" asp-action="Index"
+               class="inline-flex w-fit items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                Quay lại tài chính
+            </a>
+        </div>
+    </section>
+
+    <section class="grid gap-5 lg:grid-cols-[1fr_0.85fr]">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm">
+            <h2 class="text-lg font-semibold text-slate-950">Thông tin thanh toán</h2>
+            <p class="mt-1 text-xs text-slate-500">Chọn học viên, khóa học và nhập số tiền thực tế đã nạp.</p>
+
+            <form method="post" asp-area="Admin" asp-controller="Finance" asp-action="CreateStudentPayment" class="mt-5 grid gap-4">
+                @Html.AntiForgeryToken()
+
+                <label>
+                    <span class="mb-1.5 block text-xs font-medium text-slate-700">Học viên</span>
+                    <select id="StudentId" name="StudentId" data-student-select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                        <option value="">Chọn học viên</option>
+                        @foreach (var student in Model.StudentOptions)
+                        {
+                            <option value="@student.Id" selected="@(Model.Request.StudentId == student.Id)">
+                                @student.StudentCode - @student.FullName @(string.IsNullOrWhiteSpace(student.Phone) ? "" : "- " + student.Phone)
+                            </option>
+                        }
+                    </select>
+                    @if (!Model.StudentOptions.Any())
+                    {
+                        <span class="mt-1.5 block text-[11px] leading-5 text-amber-600">Chưa có học viên nào đăng ký khóa học để ghi nhận học phí.</span>
+                    }
+                    else
+                    {
+                        <span class="mt-1.5 block text-[11px] leading-5 text-slate-500">Chỉ hiển thị học viên đã đăng ký khóa học.</span>
+                    }
+                </label>
+
+                <label>
+                    <span class="mb-1.5 block text-xs font-medium text-slate-700">Khóa học</span>
+                    <select id="CourseId" name="CourseId" data-course-select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                        <option value="">Chọn khóa học</option>
+                        @foreach (var course in Model.CourseOptions)
+                        {
+                            <option value="@course.Id"
+                                    data-student-id="@course.StudentId"
+                                    data-price="@course.Price.ToString("0.##", invariantCulture)"
+                                    selected="@(Model.Request.StudentId == course.StudentId && Model.Request.CourseId == course.Id)">
+                                @course.CourseCode - @course.CourseName - @course.PriceText
+                            </option>
+                        }
+                    </select>
+                    <span id="CourseEmptyMessage" class="mt-1.5 hidden text-[11px] leading-5 text-amber-600">Học viên này chưa đăng ký khóa học nào nên không cần nạp học phí.</span>
+                    <span class="mt-1.5 block text-[11px] leading-5 text-slate-500">Tổng học phí tự lấy theo giá khóa học học viên đã đăng ký.</span>
+                </label>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label>
+                        <span class="mb-1.5 block text-xs font-medium text-slate-700">Tổng học phí</span>
+                        <input id="TotalAmount" name="TotalAmount" type="number" min="0" step="1000" readonly
+                               value="@Model.Request.TotalAmount.ToString("0.##", invariantCulture)"
+                               class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                    </label>
+                    <label>
+                        <span class="mb-1.5 block text-xs font-medium text-slate-700">Số tiền nạp</span>
+                        <input name="Amount" type="number" min="0" step="1000"
+                               value="@Model.Request.Amount.ToString("0.##", invariantCulture)"
+                               class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                    </label>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label>
+                        <span class="mb-1.5 block text-xs font-medium text-slate-700">Phương thức</span>
+                        <select name="PaymentMethod" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                            <option selected="@(Model.Request.PaymentMethod == "Tiền mặt")">Tiền mặt</option>
+                            <option selected="@(Model.Request.PaymentMethod == "Chuyển khoản")">Chuyển khoản</option>
+                            <option selected="@(Model.Request.PaymentMethod == "Momo")">Momo</option>
+                            <option selected="@(Model.Request.PaymentMethod == "Khác")">Khác</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span class="mb-1.5 block text-xs font-medium text-slate-700">Ngày nạp</span>
+                        <input name="PaidAt" type="datetime-local"
+                               value="@Model.Request.PaidAt.ToString("yyyy-MM-ddTHH:mm")"
+                               class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                    </label>
+                </div>
+
+                <label>
+                    <span class="mb-1.5 block text-xs font-medium text-slate-700">Hạn thanh toán</span>
+                    <input name="DueDate" type="date"
+                           value="@(Model.Request.DueDate.HasValue ? Model.Request.DueDate.Value.ToString("yyyy-MM-dd") : "")"
+                           class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                </label>
+
+                <label>
+                    <span class="mb-1.5 block text-xs font-medium text-slate-700">Ghi chú</span>
+                    <textarea name="Note" rows="3" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">@Model.Request.Note</textarea>
+                </label>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <a asp-area="Admin" asp-controller="Finance" asp-action="Index"
+                       class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Hủy</a>
+                    <button id="SaveStudentPaymentButton" type="submit" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60">
+                        Lưu thanh toán
+                    </button>
+                </div>
+            </form>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white shadow-sm">
+            <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+                <h2 class="text-lg font-semibold text-slate-950">Công nợ gần đây</h2>
+                <p class="mt-1 text-xs text-slate-500">Theo dõi nhanh các khoản học phí mới cập nhật.</p>
+            </div>
+
+            <div class="divide-y divide-slate-100">
+                @if (Model.RecentFees.Any())
+                {
+                    @foreach (var item in Model.RecentFees)
+                    {
+                        <div class="px-4 py-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-900">@item.StudentName</p>
+                                    <p class="mt-0.5 text-[11px] text-slate-500">@item.StudentCode - @item.CourseCode - @item.CourseName</p>
+                                </div>
+                                <span class="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold @item.StatusClass">@item.StatusText</span>
+                            </div>
+                            <div class="mt-3 grid gap-2 text-xs sm:grid-cols-3">
+                                <div class="rounded-lg bg-slate-50 px-3 py-2">
+                                    <p class="text-slate-500">Tổng phí</p>
+                                    <p class="mt-0.5 font-semibold text-slate-900">@item.TotalAmountText</p>
+                                </div>
+                                <div class="rounded-lg bg-slate-50 px-3 py-2">
+                                    <p class="text-slate-500">Đã nộp</p>
+                                    <p class="mt-0.5 font-semibold text-emerald-700">@item.PaidAmountText</p>
+                                </div>
+                                <div class="rounded-lg bg-slate-50 px-3 py-2">
+                                    <p class="text-slate-500">Còn lại</p>
+                                    <p class="mt-0.5 font-semibold text-amber-700">@item.RemainingAmountText</p>
+                                </div>
+                            </div>
+                            <div class="mt-2 flex items-center justify-between gap-3">
+                                <p class="text-[11px] text-slate-500">Hạn thanh toán: @item.DueDateText</p>
+                                <a asp-area="Admin" asp-controller="Finance" asp-action="StudentPaymentHistory" asp-route-id="@item.Id"
+                                   class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50">
+                                    Sửa lần nạp
+                                </a>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="px-4 py-10 text-center text-sm text-slate-500">
+                        Chưa có dòng công nợ học phí nào.
+                    </div>
+                }
+            </div>
+        </article>
+    </section>
+</div>
+
+<script>
+    (() => {
+        const studentSelect = document.querySelector('[data-student-select]');
+        const courseSelect = document.querySelector('[data-course-select]');
+        const totalAmountInput = document.getElementById('TotalAmount');
+        const saveButton = document.getElementById('SaveStudentPaymentButton');
+        const emptyMessage = document.getElementById('CourseEmptyMessage');
+
+        if (!studentSelect || !courseSelect || !totalAmountInput) {
+            return;
+        }
+
+        const courseItems = Array.from(courseSelect.options).map(option => ({
+            option,
+            studentId: option.dataset.studentId || '',
+            price: option.dataset.price || '0'
+        }));
+        const placeholder = courseItems.find(item => item.studentId === '')?.option;
+
+        const selectOnly = option => {
+            courseItems.forEach(item => {
+                item.option.selected = false;
+            });
+
+            if (option) {
+                option.selected = true;
+            }
+        };
+
+        const syncTotalAmount = () => {
+            const selectedOption = courseSelect.selectedOptions[0];
+            totalAmountInput.value = selectedOption?.dataset.price || '0';
+        };
+
+        const syncCourses = () => {
+            const studentId = studentSelect.value;
+            let hasCourse = false;
+            let selectedCourseIsValid = false;
+
+            courseItems.forEach(item => {
+                if (item.studentId === '') {
+                    item.option.hidden = false;
+                    item.option.disabled = false;
+                    return;
+                }
+
+                const isVisible = item.studentId === studentId;
+                item.option.hidden = !isVisible;
+                item.option.disabled = !isVisible;
+                hasCourse = hasCourse || isVisible;
+
+                if (item.option.selected && isVisible) {
+                    selectedCourseIsValid = true;
+                }
+            });
+
+            if (!studentId || !hasCourse) {
+                selectOnly(placeholder);
+            } else if (!selectedCourseIsValid) {
+                selectOnly(courseItems.find(item => item.studentId === studentId)?.option);
+            }
+
+            courseSelect.disabled = !studentId || !hasCourse;
+            if (saveButton) {
+                saveButton.disabled = !studentId || !hasCourse;
+            }
+            if (emptyMessage) {
+                emptyMessage.classList.toggle('hidden', !studentId || hasCourse);
+            }
+
+            syncTotalAmount();
+        };
+
+        studentSelect.addEventListener('change', syncCourses);
+        courseSelect.addEventListener('change', syncTotalAmount);
+        syncCourses();
+    })();
+</script>

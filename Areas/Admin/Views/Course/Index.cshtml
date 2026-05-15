@@ -1,0 +1,346 @@
+@using TTTA.Areas.Admin.Models.Course
+@model CourseIndexViewModel
+
+@{
+    ViewData["Title"] = "Khóa học";
+    ViewData["NavId"] = "courses";
+
+    var from = Model.TotalItems == 0 ? 0 : (Model.CurrentPage - 1) * Model.PageSize + 1;
+    var to = Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalItems);
+    var activeStatuses = new[] { "active", "hoatdong", "hoạt động", "dangmo", "đang mở", "published", "open" };
+    var activeCount = Model.Items.Count(x =>
+        !string.IsNullOrWhiteSpace(x.Status) &&
+        activeStatuses.Contains(x.Status.Trim().ToLowerInvariant()));
+    var inactiveCount = Model.Items.Count - activeCount;
+}
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section class="flex flex-col gap-4 rounded-3xl border border-slate-200/70 bg-white p-5 shadow-sm lg:flex-row lg:items-start lg:justify-between">
+        <div class="space-y-3">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">Admin</span>
+                <span>/</span>
+                <span class="text-brand-600">Khóa học</span>
+            </div>
+
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Quản lý khóa học</h1>
+                <p class="mt-2 text-sm leading-6 text-slate-500">
+                    Tạo khóa học trước, sau đó quản lý các lịch học riêng cho từng khóa học.
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a asp-area="Admin" asp-controller="Course" asp-action="CreateCourse"
+               class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand-500/20 transition hover:from-brand-700 hover:to-indigo-700">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5">
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                </svg>
+                Tạo khóa học mới
+            </a>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <article class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Tổng khóa học</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@Model.TotalItems</h3>
+            <p class="mt-1 text-[11px] text-slate-500">Số khóa học đang quản lý</p>
+        </article>
+        <article class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Hiển thị trang này</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@Model.Items.Count</h3>
+            <p class="mt-1 text-[11px] text-emerald-600">Số bản ghi theo bộ lọc hiện tại</p>
+        </article>
+        <article class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Đang hoạt động</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@activeCount</h3>
+            <p class="mt-1 text-[11px] text-emerald-600">Sẵn sàng quản lý lịch học</p>
+        </article>
+        <article class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Không hoạt động</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@inactiveCount</h3>
+            <p class="mt-1 text-[11px] text-slate-500">Chưa dùng trong quy trình vận hành</p>
+        </article>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+        <div class="border-b border-slate-100 bg-slate-50/70 px-5 py-4">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Danh sách khóa học</h2>
+                    <p class="mt-1 text-xs text-slate-500">Chọn khóa học để xem chi tiết, chỉnh sửa hoặc quản lý nhiều lịch học của khóa học đó.</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-[11px] font-semibold text-brand-700">
+                    <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                    Chi tiết | Chỉnh sửa | Xóa
+                </span>
+            </div>
+        </div>
+
+        <form method="get" asp-area="Admin" asp-controller="Course" asp-action="Index">
+            <div class="border-b border-slate-100 bg-white px-5 py-4">
+                <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="relative w-full max-w-md">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400">
+                            <path d="m21 21-4.34-4.34" />
+                            <circle cx="11" cy="11" r="8" />
+                        </svg>
+                        <input name="search" value="@Model.Search"
+                               class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                               placeholder="Tìm theo tên hoặc mã khóa học..." />
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select name="level"
+                                class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10">
+                            <option value="">Tất cả trình độ</option>
+                            <option value="Beginner" selected="@(Model.Level == "Beginner")">Cơ bản</option>
+                            <option value="Intermediate" selected="@(Model.Level == "Intermediate")">Trung cấp</option>
+                            <option value="IELTS" selected="@(Model.Level == "IELTS")">IELTS</option>
+                            <option value="Advanced" selected="@(Model.Level == "Advanced")">Nâng cao</option>
+                        </select>
+                        <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                        <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800">
+                            Lọc
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-[13px]">
+                <thead class="border-b border-slate-200/70 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3">Khóa học</th>
+                        <th class="px-5 py-3">Trình độ</th>
+                        <th class="px-5 py-3">Số buổi</th>
+                        <th class="px-5 py-3">Ngày kết thúc</th>
+                        <th class="px-5 py-3">Học phí</th>
+                        <th class="px-5 py-3">L&#432;&#417;ng GV / gi&#7901;</th>
+                        <th class="px-5 py-3">Trạng thái</th>
+                        <th class="px-5 py-3 text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                    @if (Model.Items != null && Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            var normalizedStatus = (item.Status ?? string.Empty).Trim();
+                            var normalizedStatusKey = normalizedStatus.ToLowerInvariant();
+                            var isActive = activeStatuses.Contains(normalizedStatusKey);
+                            var statusClass = isActive
+                                ? "border-emerald-100 bg-emerald-50 text-emerald-700"
+                                : "border-slate-200 bg-slate-100 text-slate-600";
+                            var statusText = string.IsNullOrWhiteSpace(normalizedStatus)
+                                ? "Chưa cập nhật"
+                                : normalizedStatus;
+
+                            <tr class="transition hover:bg-slate-50/70">
+                                <td class="px-5 py-4">
+                                    <div>
+                                        <div class="font-semibold text-slate-900">@item.CourseName</div>
+                                        <div class="mt-1 text-[11px] text-slate-500">Mã: @item.CourseCode</div>
+                                        <div class="mt-1 text-[11px] text-slate-400">Có thể thêm nhiều lịch học cho khóa học này ở trang lịch học</div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-4">@(string.IsNullOrWhiteSpace(item.Level) ? "Chưa cập nhật" : item.Level)</td>
+                                <td class="px-5 py-4">@item.Duration buổi</td>
+                                <td class="px-5 py-4">@(item.EndDate.HasValue ? item.EndDate.Value.ToString("dd/MM/yyyy") : "Chưa cập nhật")</td>
+                                <td class="px-5 py-4">@item.Price.ToString("N0")đ</td>
+                                <td class="px-5 py-4">@item.TeacherSalary.ToString("N0")đ</td>
+                                <td class="px-5 py-4">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold @statusClass">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                                        @statusText
+                                    </span>
+                                </td>
+                                <td class="px-5 py-4 text-right">
+                                    <div class="flex items-center justify-end gap-1">
+                                        <a asp-area="Admin" asp-controller="Course" asp-action="CourseDetail" asp-route-id="@item.Id"
+                                           class="rounded-lg p-2 text-slate-400 transition hover:bg-sky-50 hover:text-sky-600"
+                                           title="Xem chi tiết">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                        </a>
+                                        <a asp-area="Admin" asp-controller="Course" asp-action="EditCourse" asp-route-id="@item.Id"
+                                           class="rounded-lg p-2 text-slate-400 transition hover:bg-amber-50 hover:text-amber-600"
+                                           title="Chỉnh sửa">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                        </a>
+                                        <button type="button"
+                                                class="course-delete-trigger rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                                                title="Xóa"
+                                                data-course-name="@item.CourseName"
+                                                data-delete-url="@Url.Action("DeleteCourse", "Course", new { area = "Admin", id = item.Id })">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="px-5 py-10 text-center text-slate-500">
+                                Không tìm thấy khóa học phù hợp với bộ lọc hiện tại.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="flex flex-col gap-3 border-t border-slate-100 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-[11px] text-slate-500">
+                Hiển thị <span class="font-medium text-slate-900">@from</span> đến
+                <span class="font-medium text-slate-900">@to</span> trong tổng số
+                <span class="font-medium text-slate-900">@Model.TotalItems</span> khóa học
+            </p>
+
+            <div class="flex items-center gap-1">
+                @if (Model.CurrentPage > 1)
+                {
+                    <a asp-area="Admin" asp-controller="Course" asp-action="Index" asp-route-search="@Model.Search"
+                       asp-route-level="@Model.Level" asp-route-page="@(Model.CurrentPage - 1)" asp-route-pageSize="@Model.PageSize"
+                       class="rounded-lg border border-slate-200 p-2 text-slate-400 transition hover:bg-slate-50 hover:text-slate-600">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </a>
+                }
+                else
+                {
+                    <button class="rounded-lg border border-slate-200 p-2 text-slate-300" disabled>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == Model.CurrentPage)
+                    {
+                        <span class="rounded-lg border border-brand-100 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700">@i</span>
+                    }
+                    else
+                    {
+                        <a asp-area="Admin" asp-controller="Course" asp-action="Index" asp-route-search="@Model.Search"
+                           asp-route-level="@Model.Level" asp-route-page="@i" asp-route-pageSize="@Model.PageSize"
+                           class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
+                            @i
+                        </a>
+                    }
+                }
+
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <a asp-area="Admin" asp-controller="Course" asp-action="Index" asp-route-search="@Model.Search"
+                       asp-route-level="@Model.Level" asp-route-page="@(Model.CurrentPage + 1)" asp-route-pageSize="@Model.PageSize"
+                       class="rounded-lg border border-slate-200 p-2 text-slate-400 transition hover:bg-slate-50 hover:text-slate-600">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                }
+                else
+                {
+                    <button class="rounded-lg border border-slate-200 p-2 text-slate-300" disabled>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                }
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="deleteCourseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-sm"></div>
+    <div class="relative z-10 w-full max-w-md rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl">
+        <div class="flex items-start gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0 1 16.138 21H7.862a2 2 0 0 1-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3M4 7h16" />
+                </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+                <h3 class="text-lg font-semibold text-slate-950">Xóa khóa học</h3>
+                <p id="deleteCourseMessage" class="mt-1 text-sm leading-6 text-slate-500">
+                    Hành động này không thể hoàn tác.
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-5 flex justify-end gap-2">
+            <button type="button" id="cancelDeleteCourse" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                Hủy
+            </button>
+            <button type="button" id="confirmDeleteCourse" class="inline-flex items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-red-700">
+                Xóa khóa học
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const modal = document.getElementById('deleteCourseModal');
+        const message = document.getElementById('deleteCourseMessage');
+        const confirmButton = document.getElementById('confirmDeleteCourse');
+        const cancelButton = document.getElementById('cancelDeleteCourse');
+        let pendingDeleteUrl = null;
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingDeleteUrl = null;
+        }
+
+        document.querySelectorAll('.course-delete-trigger').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const courseName = button.getAttribute('data-course-name') || 'khóa học này';
+                pendingDeleteUrl = button.getAttribute('data-delete-url');
+
+                message.textContent = 'Bạn có chắc muốn xóa ' + courseName + '? Hành động này không thể hoàn tác.';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+        });
+
+        confirmButton.addEventListener('click', function () {
+            if (pendingDeleteUrl) {
+                window.location.href = pendingDeleteUrl;
+            }
+        });
+
+        cancelButton.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal || event.target === modal.firstElementChild) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    })();
+</script>

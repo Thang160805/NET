@@ -1,0 +1,179 @@
+@using TTTA.Areas.Admin.Models.Class
+@model AddStudentClassViewModel
+
+@{
+    ViewData["Title"] = "Lớp học";
+    ViewData["NavId"] = "classes";
+
+    var selectedSchedule = Model.ScheduleItemViews.FirstOrDefault(c => c.Id == Model.SelectedCourseScheduleId);
+    var selectedClass = Model.ClassItemViews.FirstOrDefault(c => c.Id == Model.SelectedClassId);
+}
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section class="flex flex-col gap-3 rounded-2xl border border-slate-200/60 bg-white/60 p-4 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Admin</span>
+                <span class="text-brand-600">Lớp học</span>
+                <span>/</span>
+                <span class="text-slate-900">Thêm học viên</span>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">Thêm học viên vào lớp</h1>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a asp-area="Admin" asp-controller="Class" asp-action="Index"
+               class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                Quay lại danh sách lớp
+            </a>
+        </div>
+    </section>
+
+    <section class="grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_320px]">
+        <div class="space-y-5">
+            <form asp-area="Admin" asp-controller="Class" asp-action="AddStudentToClass" method="get" class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+                    <h2 class="text-sm font-semibold text-slate-900">Chọn lớp và lịch cụm</h2>
+                    <p class="mt-1 text-xs text-slate-500">Chọn lớp trước để tải các lịch cụm đang gán cho lớp, sau đó lọc đúng danh sách học viên theo lịch cụm đã chọn.</p>
+                </div>
+
+                <div class="grid gap-4 p-4 md:grid-cols-2">
+                    <label>
+                        <span class="mb-1.5 block text-xs font-medium text-slate-700">Lớp học</span>
+                        <select name="classId" onchange="this.form.submit()"
+                                class="w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                            <option value="">Chọn lớp</option>
+                            @foreach (var item in Model.ClassItemViews)
+                            {
+                                <option value="@item.Id" selected="@(Model.SelectedClassId == item.Id)">@item.ClassName</option>
+                            }
+                        </select>
+                    </label>
+
+                    <label>
+                        <span class="mb-1.5 block text-xs font-medium text-slate-700">Lịch cụm của lớp</span>
+                        <select name="courseScheduleId" onchange="this.form.submit()"
+                                class="w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                                @(Model.SelectedClassId.HasValue ? null : "disabled")>
+                            <option value="">Chọn lịch cụm của lớp</option>
+                            @foreach (var item in Model.ScheduleItemViews)
+                            {
+                                <option value="@item.Id" selected="@(Model.SelectedCourseScheduleId == item.Id)">@item.ScheduleText</option>
+                            }
+                        </select>
+                    </label>
+                </div>
+            </form>
+
+            <form asp-area="Admin" asp-controller="Class" asp-action="AddStudentToClass" method="post" class="space-y-5">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="CourseScheduleId" value="@Model.SelectedCourseScheduleId" />
+                <input type="hidden" name="ClassId" value="@Model.SelectedClassId" />
+
+                <div class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                    <div class="flex flex-col gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 class="text-sm font-semibold text-slate-900">Danh sách học viên đã đăng ký lịch cụm</h2>
+                            <p class="mt-1 text-xs text-slate-500">Chỉ hiển thị các học viên đã đăng ký đúng lịch cụm đang được gán cho lớp này.</p>
+                        </div>
+                        <span class="rounded-md bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700">
+                            @Model.StudentItemViews.Count học viên
+                        </span>
+                    </div>
+
+                    <div class="space-y-3 p-4">
+                        @if (!Model.SelectedClassId.HasValue)
+                        {
+                            <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                                Chọn lớp học để hiển thị các lịch cụm đã gán cho lớp.
+                            </div>
+                        }
+                        else if (!Model.ScheduleItemViews.Any())
+                        {
+                            <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                                Lớp này hiện chưa được gán lịch cụm nào.
+                            </div>
+                        }
+                        else if (!Model.SelectedCourseScheduleId.HasValue)
+                        {
+                            <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                                Chọn một lịch cụm của lớp để xem danh sách học viên đã đăng ký.
+                            </div>
+                        }
+                        else if (!Model.StudentItemViews.Any())
+                        {
+                            <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                                Chưa có học viên nào đăng ký lịch cụm này.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800">
+                                Đang hiển thị học viên đã đăng ký lịch cụm <span class="font-semibold">@(selectedSchedule?.ScheduleText ?? "đã chọn")</span> của lớp <span class="font-semibold">@(selectedClass?.ClassName ?? "đã chọn")</span>.
+                            </div>
+
+                            <div class="space-y-2">
+                                @foreach (var item in Model.StudentItemViews)
+                                {
+                                    <label class="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 @(item.IsAlreadyInClass ? "opacity-70" : "cursor-pointer transition-colors hover:border-blue-200 hover:bg-slate-50/50")">
+                                        <input type="checkbox" name="StudentIds" value="@item.Id" @(item.IsAlreadyInClass ? "disabled" : null)
+                                               class="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                                        <div class="flex-1">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <p class="text-[13px] font-semibold text-slate-900">@item.StudentName</p>
+                                                @if (item.IsAlreadyInClass)
+                                                {
+                                                    <span class="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Đã ở trong lớp</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="rounded-md border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600">Có thể thêm</span>
+                                                }
+                                            </div>
+                                            <p class="mt-1 text-xs text-slate-500">@item.RegistrationSummary</p>
+                                        </div>
+                                    </label>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2">
+                    <a asp-area="Admin" asp-controller="Class" asp-action="Index"
+                       class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                        Hủy
+                    </a>
+                    <button type="submit"
+                            class="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand-500/20 transition-all hover:from-brand-700 hover:to-indigo-700"
+                            @(Model.SelectedClassId.HasValue && Model.SelectedCourseScheduleId.HasValue && Model.StudentItemViews.Any(s => !s.IsAlreadyInClass) ? null : "disabled")>
+                        Thêm vào lớp đã chọn
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="space-y-5">
+            <div class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+                    <h2 class="text-sm font-semibold text-slate-900">Tóm tắt thao tác</h2>
+                </div>
+
+                <div class="space-y-3 p-4">
+                    <div class="rounded-lg bg-slate-50 px-3 py-3">
+                        <p class="text-xs text-slate-500">Lớp đang chọn</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@(selectedClass?.ClassName ?? "Chưa chọn")</p>
+                    </div>
+                    <div class="rounded-lg bg-slate-50 px-3 py-3">
+                        <p class="text-xs text-slate-500">Lịch cụm đang chọn</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@(selectedSchedule?.ScheduleText ?? "Chưa chọn")</p>
+                    </div>
+                    <div class="rounded-lg bg-slate-50 px-3 py-3">
+                        <p class="text-xs text-slate-500">Số học viên hiển thị</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@Model.StudentItemViews.Count học viên</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </section>
+</div>

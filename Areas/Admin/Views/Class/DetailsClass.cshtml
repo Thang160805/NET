@@ -1,0 +1,344 @@
+@using TTTA.Areas.Admin.Models.Class
+@model ClassDetailViewModel
+
+@{
+    ViewData["Title"] = "Lớp học";
+    ViewData["NavId"] = "classes";
+
+    var classDetail = Model.ClassDetail;
+    var totalStudents = Model.Students.Count;
+    var totalTeachers = Model.Teachers.Count;
+    var totalSchedules = Model.Schedules.Count;
+    var availableSlots = classDetail.MaxStudents > 0 ? Math.Max(classDetail.MaxStudents - totalStudents, 0) : 0;
+
+    string GetStatusText(string value)
+    {
+        return value switch
+        {
+            "Active" => "Đang hoạt động",
+            "Planned" => "Sắp khai giảng",
+            "Inactive" => "Tạm dừng",
+            _ => string.IsNullOrWhiteSpace(value) ? "Chưa cập nhật" : value
+        };
+    }
+
+    string GetStatusClass(string value)
+    {
+        return value switch
+        {
+            "Active" => "bg-emerald-50 text-emerald-600 border-emerald-100",
+            "Planned" => "bg-amber-50 text-amber-600 border-amber-100",
+            "Inactive" => "bg-red-50 text-red-600 border-red-100",
+            _ => "bg-slate-100 text-slate-600 border-slate-200"
+        };
+    }
+}
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section class="flex flex-col gap-3 rounded-2xl border border-slate-200/60 bg-white/60 p-4 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Admin</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                </svg>
+                <span class="text-brand-600">Lớp học</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                </svg>
+                <span class="text-slate-900">Chi tiết lớp</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-xl font-bold tracking-tight text-slate-900">@classDetail.ClassName</h1>
+                <span class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold @GetStatusClass(classDetail.Status)">
+                    <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                    @GetStatusText(classDetail.Status)
+                </span>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a asp-area="Admin" asp-controller="Class" asp-action="Index"
+               class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                Quay lại danh sách lớp
+            </a>
+            <a asp-area="Admin" asp-controller="Class" asp-action="EditClass" asp-route-id="@classDetail.Id"
+               class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand-500/20 transition-all hover:from-brand-700 hover:to-indigo-700">
+                Cập nhật lớp học
+            </a>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Học viên hiện tại</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@totalStudents</h3>
+            <p class="mt-1 text-[11px] text-slate-500">@(classDetail.MaxStudents > 0 ? $"{totalStudents} / {classDetail.MaxStudents} học viên" : "Chưa đặt giới hạn")</p>
+        </article>
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Giáo viên phụ trách</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@totalTeachers</h3>
+            <p class="mt-1 text-[11px] text-slate-500">Đang được gán cho lớp</p>
+        </article>
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Lịch học của lớp</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@totalSchedules</h3>
+            <p class="mt-1 text-[11px] text-slate-500">Theo lịch cụm của lớp</p>
+        </article>
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Chỗ trống còn lại</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@(classDetail.MaxStudents > 0 ? availableSlots : 0)</h3>
+            <p class="mt-1 text-[11px] @(availableSlots > 0 ? "text-emerald-600" : "text-amber-600")">@(classDetail.MaxStudents > 0 ? "Có thể thêm học viên" : "Cần cập nhật sĩ số tối đa")</p>
+        </article>
+    </section>
+
+    <section class="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_320px]">
+        <div class="space-y-5">
+            <div class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+                    <h2 class="text-sm font-semibold text-slate-900">Thông tin lớp học</h2>
+                    <p class="mt-1 text-xs text-slate-500">Thông tin chính của lớp, khóa học và phòng học đang được sử dụng.</p>
+                </div>
+
+                <div class="grid gap-4 p-4 md:grid-cols-2">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Lớp học</p>
+                        <div class="mt-3 space-y-3 text-sm text-slate-600">
+                            <div>
+                                <p class="text-xs text-slate-500">Tên lớp</p>
+                                <p class="mt-1 font-semibold text-slate-900">@classDetail.ClassName</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Ngày bắt đầu</p>
+                                <p class="mt-1 font-semibold text-slate-900">@classDetail.StartDate.ToString("dd/MM/yyyy")</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Trạng thái</p>
+                                <p class="mt-1 font-semibold text-slate-900">@GetStatusText(classDetail.Status)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Khóa học</p>
+                        <div class="mt-3 space-y-3 text-sm text-slate-600">
+                            <div>
+                                <p class="text-xs text-slate-500">Khóa học</p>
+                                <p class="mt-1 font-semibold text-slate-900">@classDetail.CourseName</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Mã khóa</p>
+                                <p class="mt-1 font-semibold text-slate-900">@classDetail.CourseCode</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <p class="text-xs text-slate-500">Trình độ</p>
+                                    <p class="mt-1 font-semibold text-slate-900">@(string.IsNullOrWhiteSpace(classDetail.CourseLevel) ? "Chưa cập nhật" : classDetail.CourseLevel)</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-500">Thời lượng</p>
+                                    <p class="mt-1 font-semibold text-slate-900">@classDetail.CourseDuration buổi</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <p class="text-xs text-slate-500">Tối thiểu</p>
+                                    <p class="mt-1 font-semibold text-slate-900">@classDetail.MinStudents học viên</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-500">Tối đa</p>
+                                    <p class="mt-1 font-semibold text-slate-900">@classDetail.MaxStudents học viên</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 md:col-span-2">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Phòng học</p>
+                        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-sm text-slate-600">
+                            <div>
+                                <p class="text-xs text-slate-500">Tên phòng</p>
+                                <p class="mt-1 font-semibold text-slate-900">@classDetail.RoomName</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Mã phòng</p>
+                                <p class="mt-1 font-semibold text-slate-900">@classDetail.RoomCode</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Vị trí</p>
+                                <p class="mt-1 font-semibold text-slate-900">@classDetail.RoomLocation</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Sức chứa</p>
+                                <p class="mt-1 font-semibold text-slate-900">@classDetail.RoomCapacity học viên</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                <div class="flex flex-col gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Lịch học của lớp</h2>
+                        <p class="mt-1 text-xs text-slate-500">Các lịch đang được gán cho lớp học hiện tại.</p>
+                    </div>
+                    <a asp-area="Admin" asp-controller="Class" asp-action="AddStudentToClass" asp-route-classId="@classDetail.Id"
+                       class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                        Thêm học viên
+                    </a>
+                </div>
+
+                <div class="space-y-3 p-4">
+                    @if (Model.Schedules.Any())
+                    {
+                        <div class="grid gap-3 md:grid-cols-2">
+                            @foreach (var item in Model.Schedules)
+                            {
+                                <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                    <p class="text-sm font-semibold text-slate-900">@item.ScheduleText</p>
+                                    <p class="mt-1 text-xs text-slate-500">Giáo viên: @item.TeacherName</p>
+                                    <p class="mt-1 text-xs text-slate-500">@item.TimeText</p>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                            Lớp này hiện chưa được gán lịch học nào.
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                <div class="flex flex-col gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Danh sách học viên</h2>
+                        <p class="mt-1 text-xs text-slate-500">Các học viên đang có trong lớp và trạng thái ghi danh tương ứng.</p>
+                    </div>
+                    <span class="rounded-md bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700">
+                        @totalStudents học viên
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-[13px]">
+                        <thead class="border-b border-slate-200/60 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            <tr>
+                                <th class="px-4 py-3">Học viên</th>
+                                <th class="px-4 py-3 hidden md:table-cell">Liên hệ</th>
+                                <th class="px-4 py-3 hidden lg:table-cell">Trình độ</th>
+                                <th class="px-4 py-3">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-600">
+                            @if (Model.Students.Any())
+                            {
+                                @foreach (var item in Model.Students)
+                                {
+                                    <tr class="transition-colors hover:bg-slate-50/50">
+                                        <td class="px-4 py-3">
+                                            <div>
+                                                <p class="font-semibold text-slate-900">@item.StudentName</p>
+                                                <p class="mt-1 text-[11px] text-slate-500">@item.StudentCode</p>
+                                            </div>
+                                        </td>
+                                        <td class="hidden px-4 py-3 md:table-cell">
+                                            <div>
+                                                <p>@item.Email</p>
+                                                <p class="mt-1 text-[11px] text-slate-500">@item.Phone</p>
+                                            </div>
+                                        </td>
+                                        <td class="hidden px-4 py-3 lg:table-cell">@(string.IsNullOrWhiteSpace(item.Level) ? "Chưa cập nhật" : item.Level)</td>
+                                        <td class="px-4 py-3">
+                                            <span class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                                                @(string.IsNullOrWhiteSpace(item.Status) ? "Chưa cập nhật" : item.Status)
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="px-4 py-8 text-center text-slate-500">
+                                        Lớp này hiện chưa có học viên nào.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <aside class="space-y-5">
+            <div class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+                    <h2 class="text-sm font-semibold text-slate-900">Giáo viên phụ trách</h2>
+                </div>
+
+                <div class="space-y-3 p-4">
+                    @if (Model.Teachers.Any())
+                    {
+                        @foreach (var item in Model.Teachers)
+                        {
+                            <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-900">@item.TeacherName</p>
+                                        <p class="mt-1 text-xs text-slate-500">@item.Email</p>
+                                    </div>
+                                    <span class="rounded-md bg-sky-50 px-2 py-1 text-[11px] font-semibold text-sky-700">
+                                        @(string.IsNullOrWhiteSpace(item.Status) ? "Chưa cập nhật" : item.Status)
+                                    </span>
+                                </div>
+                                <div class="mt-3 space-y-2 text-xs text-slate-600">
+                                    <p><span class="font-medium text-slate-700">Số điện thoại:</span> @item.Phone</p>
+                                    <p><span class="font-medium text-slate-700">Chuyên môn:</span> @(string.IsNullOrWhiteSpace(item.Specialization) ? "Chưa cập nhật" : item.Specialization)</p>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                            Lớp này chưa được phân công giáo viên.
+                        </div>
+                    }
+
+                    <a asp-area="Admin" asp-controller="Schedule" asp-action="Index" asp-route-courseId="@classDetail.CourseId" asp-route-scheduleId="@(Model.Schedules.FirstOrDefault()?.CourseScheduleId)"
+                       class="inline-flex w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                        Cập nhật lịch và giáo viên
+                    </a>
+                </div>
+            </div>
+
+            <div class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+                <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+                    <h2 class="text-sm font-semibold text-slate-900">Thông tin hệ thống</h2>
+                </div>
+
+                <div class="space-y-3 p-4">
+                    <div class="rounded-lg bg-slate-50 px-3 py-3">
+                        <p class="text-xs text-slate-500">Tạo lúc</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@(classDetail.CreatedAt.HasValue ? classDetail.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "Chưa cập nhật")</p>
+                    </div>
+                    <div class="rounded-lg bg-slate-50 px-3 py-3">
+                        <p class="text-xs text-slate-500">Cập nhật lúc</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@(classDetail.UpdatedAt.HasValue ? classDetail.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "Chưa cập nhật")</p>
+                    </div>
+                    <div class="rounded-lg bg-slate-50 px-3 py-3">
+                        <p class="text-xs text-slate-500">Trạng thái phòng</p>
+                        <p class="mt-1 text-sm font-semibold @(classDetail.RoomStatus ? "text-emerald-600" : "text-red-600")">
+                            @(classDetail.RoomStatus ? "Đang sử dụng" : "Tạm ngưng")
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </section>
+</div>

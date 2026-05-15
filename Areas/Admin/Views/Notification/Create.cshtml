@@ -1,0 +1,84 @@
+@using TTTA.Areas.Admin.Models.Notification
+@model NotificationCreateViewModel
+
+@{
+    ViewData["Title"] = "Gửi thông báo";
+    ViewData["NavId"] = "notifications";
+}
+
+<div class="mx-auto max-w-4xl space-y-5">
+    <section class="rounded-2xl border border-slate-200/60 bg-white/70 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex items-center justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <a asp-area="Admin" asp-controller="Notification" asp-action="Index" class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Thông báo</a>
+                    <span class="text-slate-300">/</span>
+                    <span class="text-brand-600">Gửi mới</span>
+                </div>
+                <h1 class="mt-1 text-xl font-bold text-slate-950">Gửi thông báo</h1>
+            </div>
+            <a asp-area="Admin" asp-controller="Notification" asp-action="Index" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Quay lại</a>
+        </div>
+    </section>
+
+    <section class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm">
+        <form asp-area="Admin" asp-controller="Notification" asp-action="Create" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+
+            <div class="grid gap-3 sm:grid-cols-2">
+                <label class="block sm:col-span-2">
+                    <span class="text-xs font-medium text-slate-600">Tiêu đề</span>
+                    <input name="Title" value="@Model.Request.Title" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" placeholder="Nhập tiêu đề thông báo" />
+                </label>
+
+                <label class="block">
+                    <span class="text-xs font-medium text-slate-600">Người nhận</span>
+                    <select name="TargetRole" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
+                        <option value="Teacher" selected="@(Model.Request.TargetRole == "Teacher")">Giáo viên</option>
+                        <option value="Student" selected="@(Model.Request.TargetRole == "Student")">Học viên</option>
+                        <option value="All" selected="@(Model.Request.TargetRole == "All")">Tất cả</option>
+                        <option value="Admin" selected="@(Model.Request.TargetRole == "Admin")">Admin</option>
+                    </select>
+                </label>
+
+                <label class="block">
+                    <span class="text-xs font-medium text-slate-600">Loại thông báo</span>
+                    <select name="Type" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
+                        <option value="System" selected="@(Model.Request.Type == "System")">Hệ thống</option>
+                        <option value="Schedule" selected="@(Model.Request.Type == "Schedule")">Lịch học</option>
+                        <option value="Course" selected="@(Model.Request.Type == "Course")">Khóa học</option>
+                        <option value="Finance" selected="@(Model.Request.Type == "Finance")">Tài chính</option>
+                        <option value="Report" selected="@(Model.Request.Type == "Report")">Báo cáo</option>
+                        <option value="Attendance" selected="@(Model.Request.Type == "Attendance")">Điểm danh</option>
+                    </select>
+                </label>
+
+                <label class="block">
+                    <span class="text-xs font-medium text-slate-600">Lớp áp dụng</span>
+                    <select name="TargetClassId" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900">
+                        <option value="">Tất cả lớp</option>
+                        @foreach (var item in Model.ClassOptions)
+                        {
+                            <option value="@item.Id" selected="@(Model.Request.TargetClassId == item.Id)">@item.Name</option>
+                        }
+                    </select>
+                </label>
+
+                <label class="block">
+                    <span class="text-xs font-medium text-slate-600">Đường dẫn khi bấm</span>
+                    <input name="Url" value="@Model.Request.Url" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" placeholder="/Teacher/Schedule hoặc để trống" />
+                </label>
+
+                <label class="block sm:col-span-2">
+                    <span class="text-xs font-medium text-slate-600">Nội dung</span>
+                    <textarea name="Content" rows="5" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" placeholder="Nhập nội dung thông báo">@Model.Request.Content</textarea>
+                </label>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <a asp-area="Admin" asp-controller="Notification" asp-action="Index" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">Hủy</a>
+                <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Gửi thông báo</button>
+            </div>
+        </form>
+    </section>
+</div>

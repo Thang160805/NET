@@ -1,0 +1,115 @@
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.public-hero {
+  background:
+    linear-gradient(110deg, rgba(15, 23, 42, 0.98), rgba(30, 64, 175, 0.88) 52%, rgba(8, 47, 73, 0.95)),
+    #0f172a;
+}
+
+.public-hero-texture {
+  opacity: 0.36;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, #000, transparent 92%);
+  pointer-events: none;
+}
+
+.hero-showcase {
+  isolation: isolate;
+  padding: 2.5rem 1.25rem;
+}
+
+.hero-showcase::before {
+  content: "";
+  position: absolute;
+  inset: 1rem 0.25rem;
+  z-index: -1;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.5rem;
+  transform: rotate(-2deg);
+}
+
+.hero-showcase__screen {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.5rem;
+  background:
+    linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 64, 175, 0.72)),
+    #172554;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.25);
+}
+
+.learning-board {
+  min-height: 260px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.78)),
+    repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(255, 255, 255, 0.05) 29px);
+}
+
+.hero-showcase__note {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: min(260px, 80vw);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 0.8rem 1rem;
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 800;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.16);
+}
+
+@media (max-width: 640px) {
+  .hero-showcase {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+  }
+
+  .hero-showcase::before {
+    display: none;
+  }
+
+  .hero-showcase__note {
+    position: static;
+    width: 100%;
+    max-width: none;
+  }
+
+  .learning-board {
+    min-height: auto;
+  }
+}

@@ -1,0 +1,164 @@
+@using TTTA.Areas.Teacher.Models.Report
+@model TeachingReportPageViewModel
+
+@{
+    ViewData["Title"] = "Gửi báo cáo";
+    ViewData["NavId"] = "report";
+
+    var selectedClass = Model.Classes.FirstOrDefault(x => x.ClassId == Model.Request.ClassId)
+        ?? Model.Classes.FirstOrDefault()
+        ?? new TeachingReportClassOption();
+}
+
+<div class="mx-auto max-w-5xl space-y-5">
+    <section class="flex flex-col gap-3 rounded-2xl border border-slate-200/60 bg-white/70 p-5 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <a asp-area="Teacher" asp-controller="Report" asp-action="Index" class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 transition hover:bg-slate-200">
+                    Báo cáo
+                </a>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3 w-3">
+                    <path d="m9 18 6-6-6-6" />
+                </svg>
+                <span class="text-primary-700">Gửi báo cáo</span>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">Báo cáo sau buổi dạy</h1>
+            <p class="max-w-2xl text-xs text-slate-500">
+                Gửi nội dung buổi học, nhận xét lớp và các file đính kèm cho quản lý.
+            </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600 shadow-sm">
+            Đã gửi @Model.SentReportCount báo cáo
+        </div>
+    </section>
+
+    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Lớp báo cáo</p>
+            <p class="mt-3 text-lg font-bold text-slate-950">@selectedClass.DisplayName</p>
+            <p class="mt-1 text-xs text-slate-500">@(string.IsNullOrWhiteSpace(selectedClass.RoomName) ? "Chưa có phòng" : selectedClass.RoomName)</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Lịch học</p>
+            <p class="mt-3 text-lg font-bold text-slate-950">@(string.IsNullOrWhiteSpace(selectedClass.ScheduleText) ? "Chưa gán lịch" : selectedClass.ScheduleText)</p>
+            <p class="mt-1 text-xs text-slate-500">Theo lớp đã chọn</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Loại đánh giá</p>
+            <p class="mt-3 text-lg font-bold text-slate-950">@(Model.Request.EvaluationType == "CuoiBuoi" ? "Cuối buổi" : "Định kỳ")</p>
+            <p class="mt-1 text-xs text-slate-500">Tổng hợp sau buổi dạy</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">File đính kèm</p>
+            <p class="mt-3 text-lg font-bold text-slate-950">Tối đa 10 file</p>
+            <p class="mt-1 text-xs text-slate-500">20MB mỗi file</p>
+        </article>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200/60 bg-white p-5 shadow-sm">
+        <form method="post" asp-area="Teacher" asp-controller="Report" asp-action="TeachingReport" enctype="multipart/form-data" class="space-y-5">
+            @Html.AntiForgeryToken()
+
+            <div class="grid gap-3 sm:grid-cols-2">
+                <label class="block">
+                    <span class="text-xs font-medium text-slate-600">Lớp học</span>
+                    <select name="ClassId" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 outline-none focus:border-primary-600">
+                        @if (Model.Classes.Any())
+                        {
+                            @foreach (var item in Model.Classes)
+                            {
+                                <option value="@item.ClassId" selected="@(Model.Request.ClassId == item.ClassId)">
+                                    @item.DisplayName
+                                </option>
+                            }
+                        }
+                        else
+                        {
+                            <option value="">Chưa có lớp phụ trách</option>
+                        }
+                    </select>
+                </label>
+
+                <label class="block">
+                    <span class="text-xs font-medium text-slate-600">Loại đánh giá</span>
+                    <select name="EvaluationType" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 outline-none focus:border-primary-600">
+                        <option value="DinhKy" selected="@(Model.Request.EvaluationType != "CuoiBuoi")">Định kỳ</option>
+                        <option value="CuoiBuoi" selected="@(Model.Request.EvaluationType == "CuoiBuoi")">Cuối buổi</option>
+                    </select>
+                </label>
+            </div>
+
+            <label class="block">
+                <span class="text-xs font-medium text-slate-600">Nội dung đã dạy</span>
+                <textarea name="TaughtContent" rows="4" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 outline-none focus:border-primary-600" placeholder="Nhập nội dung bài học, kỹ năng đã dạy, phần đã hoàn thành...">@Model.Request.TaughtContent</textarea>
+            </label>
+
+            <label class="block">
+                <span class="text-xs font-medium text-slate-600">Đánh giá lớp</span>
+                <textarea name="ClassEvaluation" rows="5" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 outline-none focus:border-primary-600" placeholder="Nhập nhận xét chung về lớp sau buổi dạy...">@Model.Request.ClassEvaluation</textarea>
+            </label>
+
+            <label class="block">
+                <span class="text-xs font-medium text-slate-600">Đề xuất tiếp theo</span>
+                <textarea name="NextPlan" rows="3" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 outline-none focus:border-primary-600" placeholder="Nhập đề xuất hỗ trợ hoặc lưu ý cho buổi sau...">@Model.Request.NextPlan</textarea>
+            </label>
+
+            <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4">
+                <label class="block">
+                    <span class="text-xs font-semibold text-slate-700">File gửi quản lý</span>
+                    <input id="reportFilesInput" name="Files" type="file" multiple
+                           accept=".pdf,.doc,.docx,.xls,.xlsx,.xlsm,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.zip,.rar"
+                           class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 outline-none focus:border-primary-600" />
+                </label>
+                <p class="mt-2 text-[11px] text-slate-500">
+                    Hỗ trợ PDF, Word, Excel, PowerPoint, ảnh, CSV, TXT, ZIP/RAR. Tối đa 10 file, 20MB mỗi file.
+                </p>
+                <ul id="reportFilesList" class="mt-3 space-y-1 text-[12px] text-slate-600"></ul>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <a asp-area="Teacher" asp-controller="Report" asp-action="Index" class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                    Quay lại
+                </a>
+                <button type="submit" class="inline-flex items-center rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-slate-300" disabled="@(!Model.Classes.Any())">
+                    Gửi báo cáo
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+    (function () {
+        const input = document.getElementById('reportFilesInput');
+        const list = document.getElementById('reportFilesList');
+
+        input?.addEventListener('change', function () {
+            if (!list) {
+                return;
+            }
+
+            list.textContent = '';
+            Array.from(input.files || []).forEach(function (file) {
+                const item = document.createElement('li');
+                item.className = 'flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2';
+
+                const name = document.createElement('span');
+                name.className = 'truncate';
+                name.textContent = file.name;
+
+                const size = document.createElement('span');
+                size.className = 'shrink-0 text-slate-400';
+                size.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+
+                item.appendChild(name);
+                item.appendChild(size);
+                list.appendChild(item);
+            });
+        });
+    })();
+</script>

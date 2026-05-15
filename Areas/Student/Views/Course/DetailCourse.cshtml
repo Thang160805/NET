@@ -1,0 +1,174 @@
+@model TTTA.Areas.Student.Models.Course.StudentCourseDetailResponse
+@{
+    Layout = "_StudentLayout";
+    ViewData["Title"] = "Chi tiết khóa học";
+    var canRegisterCourse = Model.Status == "OpenRegistration" || Model.Status == "OpenRegistion";
+}
+
+<div class="mx-auto max-w-6xl space-y-4">
+    <div>
+        <a asp-area="Student" asp-controller="Course" asp-action="Index" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5">
+                <path d="m15 18-6-6 6-6" />
+            </svg>
+            Quay lại danh sách
+        </a>
+    </div>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
+            <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="rounded-full bg-primary-50 px-2.5 py-0.5 text-[10px] font-semibold text-primary-700">@Model.CourseCode</span>
+                    <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">@Model.Level</span>
+                    <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold @Model.StatusClass">@Model.StatusText</span>
+                    <span class="rounded-full @(Model.IsRegistered ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700") px-2.5 py-0.5 text-[10px] font-semibold">@Model.RegistrationText</span>
+                </div>
+
+                <div>
+                    <h1 class="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">@Model.CourseName</h1>
+                    <p class="mt-1.5 max-w-2xl text-xs leading-5 text-slate-600">@Model.Description</p>
+                </div>
+
+            </div>
+
+            <aside class="grid w-full gap-2 sm:grid-cols-2 xl:w-[300px] xl:grid-cols-1">
+                <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Học phí</p>
+                    <p class="mt-1.5 text-sm font-bold text-slate-950">@string.Format("{0:N0}", Model.Price) đ</p>
+                </div>
+
+                <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Thời lượng</p>
+                    <p class="mt-1.5 text-sm font-bold text-slate-950">@Model.Duration buổi</p>
+                </div>
+
+                <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Sĩ số</p>
+                    <p class="mt-1.5 text-sm font-bold text-slate-950">@Model.MinStudents - @Model.MaxStudents</p>
+                </div>
+
+                <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Lịch cụm</p>
+                    <p class="mt-1.5 text-xs font-semibold leading-5 text-slate-900">@Model.ScheduleSummary</p>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="space-y-3">
+        <article class="rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-100 px-4 py-3">
+                <h2 class="text-base font-bold text-slate-950">Danh sách lịch cụm của khóa</h2>
+                <p class="mt-1 text-xs text-slate-500">Mỗi lịch cụm bên dưới là một lựa chọn tham gia thuộc cùng khóa học này.</p>
+            </div>
+
+            <div class="grid gap-3 p-4">
+                @if (!Model.Schedules.Any())
+                {
+                    <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center">
+                        <p class="text-sm font-semibold text-slate-900">Khóa học này chưa có lịch cụm.</p>
+                        <p class="mt-1.5 text-xs text-slate-500">Bạn có thể quay lại sau khi trung tâm cập nhật thêm lịch.</p>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var schedule in Model.Schedules)
+                    {
+                        <article class="rounded-xl border border-slate-200 p-3 transition hover:border-primary-200 hover:shadow-sm">
+                            <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                                <div class="space-y-2.5">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="rounded-full bg-primary-50 px-2.5 py-0.5 text-[10px] font-semibold text-primary-700">@schedule.DayText</span>
+                                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">@schedule.TimeText</span>
+                                        <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold @schedule.RegistrationStatusClass">@schedule.RegistrationStatusText</span>
+                                    </div>
+
+                                    <div>
+                                        <h3 class="text-base font-bold text-slate-950">@schedule.ScheduleText</h3>
+                                        <p class="mt-1.5 text-xs leading-5 text-slate-500">Lần học gần nhất dự kiến: @schedule.NextOccurrenceText</p>
+                                        <p class="mt-1 text-xs leading-5 text-slate-500">Giáo viên: @schedule.TeacherName</p>
+                                    </div>
+
+                                    <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+                                        <div class="rounded-lg bg-slate-50 px-3 py-3">
+                                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Thời gian</p>
+                                            <p class="mt-1.5 text-xs font-semibold text-slate-950">@schedule.TimeText</p>
+                                        </div>
+
+                                        <div class="rounded-lg bg-slate-50 px-3 py-3">
+                                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Ngày trong cụm</p>
+                                            <p class="mt-1.5 text-xs font-semibold text-slate-950">@schedule.DayText</p>
+                                        </div>
+
+                                        <div class="rounded-lg bg-slate-50 px-3 py-3">
+                                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Đã đăng ký</p>
+                                            <p class="mt-1.5 text-xs font-semibold text-slate-950">@schedule.RegisteredStudentCount học viên</p>
+                                        </div>
+
+                                        <div class="rounded-lg bg-slate-50 px-3 py-3">
+                                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Giới hạn</p>
+                                            <p class="mt-1.5 text-xs font-semibold text-slate-950">Tối thiểu @schedule.MinStudents • Tối đa @schedule.MaxStudents</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="w-full lg:w-auto">
+                                    @if (schedule.IsRegistered)
+                                    {
+                                        <div class="space-y-2">
+                                            <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                                                Bạn đã chọn lịch cụm này.
+                                            </div>
+                                            @if (schedule.CanCancelSelection)
+                                            {
+                                            <form method="post" asp-area="Student" asp-controller="Course" asp-action="CancelSelection" class="w-full lg:w-auto">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="courseId" value="@Model.Id" />
+                                                <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 lg:w-auto">
+                                                    Hủy lựa chọn
+                                                </button>
+                                            </form>
+                                            }
+                                            else
+                                            {
+                                                <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
+                                                    Đăng ký đã chốt, không thể hủy.
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                    else if (!canRegisterCourse)
+                                    {
+                                        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
+                                            Khóa học đã hết hạn đăng ký.
+                                        </div>
+                                    }
+                                    else if (schedule.IsFull)
+                                    {
+                                        <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                                            Lịch cụm này đã đủ @schedule.MaxStudents/@schedule.MaxStudents học viên.
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="w-full lg:w-auto">
+                                            <a asp-area="Student" asp-controller="Course" asp-action="RegistrationCourse" asp-route-courseId="@Model.Id" asp-route-courseScheduleId="@schedule.Id" class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 lg:w-auto">
+                                                @(Model.IsRegistered ? "Đổi sang lịch này" : "Tham gia lịch cụm này")
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5">
+                                                    <path d="M5 12h14" />
+                                                    <path d="m12 5 7 7-7 7" />
+                                                </svg>
+                                            </a>
+                                            <p class="mt-2 text-xs text-slate-500">Còn @schedule.RemainingSlots chỗ trống trước khi đạt giới hạn tối đa.</p>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    }
+                }
+            </div>
+        </article>
+    </section>
+</div>

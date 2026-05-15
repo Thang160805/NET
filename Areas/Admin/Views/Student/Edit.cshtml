@@ -1,0 +1,219 @@
+@using TTTA.Areas.Admin.Models
+@{
+    ViewData["Title"] = "Sửa học viên";
+    ViewData["NavId"] = "students";
+}
+@model StudentRequest
+<div class="mx-auto max-w-5xl space-y-4">
+    <section
+        class="flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-white/80 p-4 shadow-sm sm:flex-row sm:items-start sm:justify-between">
+        <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-500">
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Admin</span>
+                <span>Học viên</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" class="h-3.5 w-3.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+                </svg>
+                <span class="text-brand-600">Chỉnh sửa</span>
+            </div>
+            <div>
+                <h1 class="text-[1.7rem] font-bold tracking-tight text-slate-950">Sửa học viên</h1>
+            </div>
+        </div>
+        <a asp-area="Admin" asp-controller="Student" asp-action="Index"
+           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" class="h-3.5 w-3.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m12 19-7-7 7-7" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5" />
+            </svg>
+            Quay lại danh sách
+        </a>
+    </section>
+
+    <section class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
+        <article class="panel-card p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-semibold text-slate-950">Thông tin học viên</h2>
+                    <p class="mt-1 text-xs text-slate-500">Giữ lại các trường quan trọng với khoảng cách gọn hơn để phù hợp bố cục quản trị.</p>
+                </div>
+                <span class="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-600">Học viên + Phụ huynh</span>
+            </div>
+
+            <form asp-area="Admin" asp-controller="Student" asp-action="Edit" method="post" class="mt-5 space-y-5">
+                @Html.AntiForgeryToken()
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly"
+                         class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"></div>
+                }
+
+                <div class="space-y-4">
+                    <div>
+                        <div class="mb-3 flex items-center gap-2">
+                            <div
+                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900 text-[11px] font-semibold text-white">
+                                01</div>
+                            <div>
+                                <h3 class="text-sm font-semibold text-slate-950">Hồ sơ học viên</h3>
+                                <p class="text-xs text-slate-500">Thông tin hồ sơ học viên cơ bản.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid gap-3 md:grid-cols-2">
+                            <label class="block">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Họ và tên</span>
+                                <input asp-for="FullName" class="input-shell py-2.5 text-[13px]" value="Emma Nguyen"
+                                       placeholder="Nguyen Van A" />
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Email</span>
+                                <input asp-for="Email" class="input-shell py-2.5 text-[13px]" type="email"
+                                       value="emma.nguyen@student.atlas.edu" placeholder="student@atlas.edu" />
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Ngày sinh</span>
+                                <input asp-for="BirthOfDate" class="input-shell py-2.5 text-[13px]" type="date"
+                                       value="2010-01-05" />
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Số điện thoại</span>
+                                <input asp-for="Phone" class="input-shell py-2.5 text-[13px]" value="+84 912 345 678"
+                                       placeholder="+84 912 345 678" />
+                            </label>
+
+                            <label class="block md:col-span-2">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Địa chỉ</span>
+                                <input asp-for="Address" class="input-shell py-2.5 text-[13px]"
+                                       value="42 Nguyễn Du, Quận 1, TP. Hồ Chí Minh"
+                                       placeholder="123 Nguyễn Trãi, Quận 1" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-4">
+                        <div class="mb-3 flex items-center gap-2">
+                            <div
+                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-[11px] font-semibold text-white">
+                                02</div>
+                            <div>
+                                <h3 class="text-sm font-semibold text-slate-950">Liên hệ phụ huynh</h3>
+                                <p class="text-xs text-slate-500">Thông tin liên hệ của phụ huynh hoặc người giám hộ chính.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid gap-3 md:grid-cols-2">
+                            <label class="block">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Tên phụ huynh</span>
+                                <input asp-for="ParentFullName" class="input-shell py-2.5 text-[13px]"
+                                       value="Minh Nguyen" placeholder="Nguyen Thi B" />
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Số điện thoại phụ huynh</span>
+                                <input asp-for="ParentPhone" class="input-shell py-2.5 text-[13px]"
+                                       value="+84 903 456 789" placeholder="+84 903 456 789" />
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Email phụ huynh</span>
+                                <input asp-for="ParentEmail" class="input-shell py-2.5 text-[13px]" type="email"
+                                       value="minh.nguyen@gmail.com" placeholder="parent@email.com" />
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Mối quan hệ</span>
+                                <select asp-for="Relationship" class="select-shell py-2.5 text-[13px]">
+                                    <option value="Father">Cha</option>
+                                    <option value="Mother">Mẹ</option>
+                                    <option value="Guardian">Người giám hộ</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-4">
+                        <div class="mb-3 flex items-center gap-2">
+                            <div
+                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500 text-[11px] font-semibold text-white">
+                                03</div>
+                            <div>
+                                <h3 class="text-sm font-semibold text-slate-950">Thông tin ghi danh</h3>
+                                <p class="text-xs text-slate-500">Thông tin ghi danh hiện tại.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid gap-3 md:grid-cols-2">
+                            <label class="block">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Trình độ</span>
+                                <select asp-for="Level" class="select-shell py-2.5 text-[13px]">
+                                    <option value="Beginner">Sơ cấp</option>
+                                    <option value="Elementary">Căn bản</option>
+                                    <option value="Intermediate">Trung cấp</option>
+                                    <option value="Advanced">Nâng cao</option>
+                                </select>
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Trạng thái</span>
+                                <select asp-for="Status" class="select-shell py-2.5 text-[13px]">
+                                    <option value="Active">Đang hoạt động</option>
+                                    <option value="Pending">Chờ xử lý</option>
+                                    <option value="Inactive">Ngừng hoạt động</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+                    <a asp-area="Admin" asp-controller="Student" asp-action="Index"
+                       class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50">Hủy</a>
+                    <button type="submit"
+                            class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-slate-800">
+                        Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </article>
+
+        <aside class="space-y-4">
+            <article class="panel-card p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Tóm tắt nhanh</p>
+                <h2 class="mt-2 text-lg font-semibold text-slate-950">Emma Nguyen</h2>
+                <div class="mt-4 space-y-3 text-sm">
+                    <div class="rounded-xl bg-slate-50 px-3 py-3">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Liên hệ</p>
+                        <p class="mt-1 font-medium text-slate-900">emma.nguyen@student.atlas.edu</p>
+                        <p class="mt-1 text-slate-500">+84 912 345 678</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 px-3 py-3">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Phụ huynh</p>
+                        <p class="mt-1 font-medium text-slate-900">Minh Nguyen</p>
+                        <p class="mt-1 text-slate-500">Mẹ</p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel-card p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Trạng thái</p>
+                <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                    <div class="rounded-xl bg-blue-50 px-3 py-3">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-600">Trình độ</p>
+                        <p class="mt-1 text-base font-semibold text-slate-900">Sơ cấp</p>
+                    </div>
+                    <div class="rounded-xl bg-emerald-50 px-3 py-3">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-600">Ghi danh</p>
+                        <p class="mt-1 text-base font-semibold text-slate-900">Đang hoạt động</p>
+                    </div>
+                </div>
+            </article>
+        </aside>
+    </section>
+</div>

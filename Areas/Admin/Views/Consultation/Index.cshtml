@@ -1,0 +1,239 @@
+@model TTTA.Areas.Admin.Models.Consultations.ConsultationIndexViewModel
+
+@{
+    ViewData["Title"] = "Liên hệ";
+    ViewData["NavId"] = "consultations";
+
+    var from = Model.TotalItems == 0 ? 0 : (Model.CurrentPage - 1) * Model.PageSize + 1;
+    var to = Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalItems);
+
+    string GetStatusText(string status)
+    {
+        return status switch
+        {
+            "New" => "Mới",
+            "Contacting" => "Đang tư vấn",
+            "Contacted" => "Đã liên hệ",
+            "Closed" => "Đã chốt",
+            _ => string.IsNullOrWhiteSpace(status) ? "Chưa cập nhật" : status
+        };
+    }
+
+    string GetStatusClass(string status)
+    {
+        return status switch
+        {
+            "New" => "border-blue-100 bg-blue-50 text-blue-700",
+            "Contacting" => "border-amber-100 bg-amber-50 text-amber-700",
+            "Contacted" => "border-emerald-100 bg-emerald-50 text-emerald-700",
+            "Closed" => "border-slate-200 bg-slate-100 text-slate-600",
+            _ => "border-slate-200 bg-slate-50 text-slate-600"
+        };
+    }
+
+    string GetDisplayDate(DateTime value) => value.ToString("dd/MM/yyyy HH:mm");
+    string GetOptionalText(string value) => string.IsNullOrWhiteSpace(value) ? "Chưa cập nhật" : value;
+}
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section class="rounded-2xl border border-slate-200/60 bg-white/70 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Admin</span>
+                    <span class="text-slate-300">/</span>
+                    <span class="text-brand-600">Liên hệ</span>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-950">Liên hệ tư vấn</h1>
+                <p class="max-w-2xl text-xs leading-5 text-slate-500">
+                    Theo dõi các yêu cầu tư vấn được gửi từ trang liên hệ và cập nhật trạng thái xử lý cho đội admin.
+                </p>
+            </div>
+
+            <form method="get" asp-area="Admin" asp-controller="Consultation" asp-action="Index" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <input name="search" value="@Model.Search"
+                       class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:w-64"
+                       placeholder="Tìm tên, số điện thoại, khóa học..." />
+                <select name="status" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="New" selected="@(Model.Status == "New")">Mới</option>
+                    <option value="Contacting" selected="@(Model.Status == "Contacting")">Đang tư vấn</option>
+                    <option value="Contacted" selected="@(Model.Status == "Contacted")">Đã liên hệ</option>
+                    <option value="Closed" selected="@(Model.Status == "Closed")">Đã chốt</option>
+                </select>
+                <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800">
+                    Lọc
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Tổng liên hệ</p>
+            <p class="mt-2 text-2xl font-semibold text-slate-950">@Model.Summary.TotalItems</p>
+        </article>
+        <article class="rounded-xl border border-blue-100 bg-blue-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-blue-700">Mới</p>
+            <p class="mt-2 text-2xl font-semibold text-blue-900">@Model.Summary.NewCount</p>
+        </article>
+        <article class="rounded-xl border border-amber-100 bg-amber-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-amber-700">Đang tư vấn</p>
+            <p class="mt-2 text-2xl font-semibold text-amber-900">@Model.Summary.ContactingCount</p>
+        </article>
+        <article class="rounded-xl border border-emerald-100 bg-emerald-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-emerald-700">Đã xử lý</p>
+            <p class="mt-2 text-2xl font-semibold text-emerald-900">@Model.Summary.ContactedCount</p>
+        </article>
+        <article class="rounded-xl border border-indigo-100 bg-indigo-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-indigo-700">Hôm nay</p>
+            <p class="mt-2 text-2xl font-semibold text-indigo-900">@Model.Summary.TodayCount</p>
+        </article>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+        <div class="flex flex-col gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="text-lg font-semibold text-slate-950">Danh sách liên hệ</h2>
+                <p class="mt-1 text-xs text-slate-500">Dữ liệu lấy từ bảng Consultations và khóa học tương ứng.</p>
+            </div>
+            <span class="w-fit rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                @Model.TotalItems kết quả
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-[13px]">
+                <thead class="border-b border-slate-200/60 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3">Người liên hệ</th>
+                        <th class="px-4 py-3">Khóa học</th>
+                        <th class="px-4 py-3">Thời gian học</th>
+                        <th class="px-4 py-3">Ghi chú</th>
+                        <th class="px-4 py-3">Trạng thái</th>
+                        <th class="px-4 py-3">Xử lý</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr class="align-top transition-colors hover:bg-slate-50/70">
+                                <td class="px-4 py-3">
+                                    <div class="font-semibold text-slate-950">@item.FullName</div>
+                                    <a href="tel:@item.Phone" class="mt-1 inline-flex text-xs font-medium text-brand-700 hover:text-brand-800">@item.Phone</a>
+                                    <div class="mt-1 text-[11px] text-slate-400">Gửi lúc @GetDisplayDate(item.CreatedAt)</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="font-medium text-slate-900">@item.CourseName</div>
+                                    <div class="mt-1 text-[11px] text-slate-500">@GetOptionalText(item.CourseCode)</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="text-slate-700">@GetOptionalText(item.AvailableTime)</span>
+                                </td>
+                                <td class="max-w-xs px-4 py-3">
+                                    <p class="text-xs leading-5 text-slate-600">@GetOptionalText(item.Note)</p>
+                                    @if (!string.IsNullOrWhiteSpace(item.AdminNote))
+                                    {
+                                        <p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-5 text-slate-500">
+                                            Admin: @item.AdminNote
+                                        </p>
+                                    }
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold @GetStatusClass(item.Status)">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                                        @GetStatusText(item.Status)
+                                    </span>
+                                    @if (item.ContactedAt.HasValue)
+                                    {
+                                        <div class="mt-1 text-[11px] text-slate-400">Liên hệ @GetDisplayDate(item.ContactedAt.Value)</div>
+                                    }
+                                </td>
+                                <td class="px-4 py-3">
+                                    <form asp-area="Admin" asp-controller="Consultation" asp-action="UpdateStatus" method="post" class="space-y-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <select name="status" class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                                            <option value="New" selected="@(item.Status == "New")">Mới</option>
+                                            <option value="Contacting" selected="@(item.Status == "Contacting")">Đang tư vấn</option>
+                                            <option value="Contacted" selected="@(item.Status == "Contacted")">Đã liên hệ</option>
+                                            <option value="Closed" selected="@(item.Status == "Closed")">Đã chốt</option>
+                                        </select>
+                                        <input name="adminNote" value="@item.AdminNote"
+                                               class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                                               placeholder="Ghi chú admin" />
+                                        <button type="submit" class="w-full rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">
+                                            Cập nhật
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="px-4 py-10 text-center text-slate-500">
+                                Chưa có liên hệ tư vấn phù hợp.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="flex flex-col gap-3 border-t border-slate-100 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-[11px] text-slate-500">
+                Hiển thị <span class="font-medium text-slate-900">@from</span>
+                đến <span class="font-medium text-slate-900">@to</span>
+                trong tổng số <span class="font-medium text-slate-900">@Model.TotalItems</span> liên hệ
+            </p>
+
+            <div class="flex items-center gap-1">
+                @if (Model.CurrentPage > 1)
+                {
+                    <a asp-area="Admin" asp-controller="Consultation" asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-page="@(Model.CurrentPage - 1)" asp-route-pageSize="@Model.PageSize"
+                       class="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                        Trước
+                    </a>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == Model.CurrentPage)
+                    {
+                        <span class="rounded-md border border-brand-100 bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">@i</span>
+                    }
+                    else
+                    {
+                        <a asp-area="Admin" asp-controller="Consultation" asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-page="@i" asp-route-pageSize="@Model.PageSize"
+                           class="rounded-md px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                            @i
+                        </a>
+                    }
+                }
+
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <a asp-area="Admin" asp-controller="Consultation" asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-page="@(Model.CurrentPage + 1)" asp-route-pageSize="@Model.PageSize"
+                       class="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                        Sau
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function () {
+        document.querySelectorAll('nav a span').forEach(function (item) {
+            if (item.textContent.trim() === 'Cài đặt') {
+                item.textContent = 'Liên hệ';
+                item.closest('a')?.setAttribute('href', '/Admin/Consultation');
+            }
+        });
+    })();
+</script>

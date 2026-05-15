@@ -1,0 +1,70 @@
+@model TTTA.Areas.Student.Models.Profile.StudentProfileEditResponse
+
+@{
+    Layout = "_StudentLayout";
+    ViewData["Title"] = "Cập nhật hồ sơ";
+}
+
+<div class="mx-auto max-w-5xl space-y-4">
+    <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">
+            <a asp-area="Student" asp-controller="Profile" asp-action="Index" class="rounded-lg bg-slate-100 px-2.5 py-0.5 text-slate-600 transition hover:bg-slate-200">Hồ sơ</a>
+            <span class="text-primary-700">Cập nhật thông tin</span>
+        </div>
+        <h1 class="mt-2 text-xl font-black text-slate-900 sm:text-2xl">Cập nhật thông tin cá nhân</h1>
+        <p class="mt-1.5 text-xs text-slate-500">@Model.StudentCode - @Model.StatusText</p>
+    </section>
+
+    <section class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm">
+        <form asp-area="Student" asp-controller="Profile" asp-action="EditProfile" method="post" enctype="multipart/form-data" class="space-y-5">
+            @Html.AntiForgeryToken()
+
+            <div class="grid gap-5 md:grid-cols-[140px_1fr] md:items-start">
+                <div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Avatar))
+                    {
+                        <img src="@Model.Avatar" alt="@Model.FullName" class="h-28 w-28 rounded-2xl object-cover shadow-sm" />
+                    }
+                    else
+                    {
+                        <div class="flex h-28 w-28 items-center justify-center rounded-2xl bg-primary-100 text-3xl font-bold text-primary-700">
+                            @string.Join("", Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x => char.ToUpperInvariant(x[0])))
+                        </div>
+                    }
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label class="block">
+                        <span class="text-xs font-medium text-slate-700">Họ và tên</span>
+                        <input name="FullName" type="text" value="@Model.FullName" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
+                    </label>
+                    <label class="block">
+                        <span class="text-xs font-medium text-slate-700">Email</span>
+                        <input name="Email" type="email" value="@Model.Email" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
+                    </label>
+                    <label class="block">
+                        <span class="text-xs font-medium text-slate-700">Số điện thoại</span>
+                        <input name="Phone" type="text" value="@Model.Phone" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
+                    </label>
+                    <label class="block">
+                        <span class="text-xs font-medium text-slate-700">Địa chỉ</span>
+                        <input name="Address" type="text" value="@Model.Address" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
+                    </label>
+                    <label class="block">
+                        <span class="text-xs font-medium text-slate-700">Ngày sinh</span>
+                        <input name="BirthDate" type="date" value="@Model.BirthDateValue" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
+                    </label>
+                    <label class="block">
+                        <span class="text-xs font-medium text-slate-700">Ảnh đại diện</span>
+                        <input name="AvatarFile" type="file" accept="image/*" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <a asp-area="Student" asp-controller="Profile" asp-action="Index" class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">Hủy</a>
+                <button type="submit" class="inline-flex items-center rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700">Lưu thông tin</button>
+            </div>
+        </form>
+    </section>
+</div>

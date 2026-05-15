@@ -1,0 +1,221 @@
+@using System.IO
+@using TTTA.Areas.Admin.Controllers
+@model ReportDetailViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết báo cáo";
+    ViewData["NavId"] = "reports";
+
+    var report = Model.Report;
+
+    string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "NA";
+        }
+
+        return new string(name
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(x => char.ToUpperInvariant(x[0]))
+            .ToArray());
+    }
+
+    string GetFileSize(long size)
+    {
+        if (size <= 0)
+        {
+            return "0 KB";
+        }
+
+        var mb = size / 1024d / 1024d;
+        if (mb >= 1)
+        {
+            return mb.ToString("0.##") + " MB";
+        }
+
+        return (size / 1024d).ToString("0.##") + " KB";
+    }
+
+    string GetFileClass(string fileName)
+    {
+        var extension = System.IO.Path.GetExtension(fileName).ToLowerInvariant();
+        if (extension == ".xls" || extension == ".xlsx" || extension == ".xlsm" || extension == ".csv")
+        {
+            return "border-emerald-100 bg-emerald-50 text-emerald-700";
+        }
+
+        if (extension == ".doc" || extension == ".docx")
+        {
+            return "border-blue-100 bg-blue-50 text-blue-700";
+        }
+
+        if (extension == ".pdf")
+        {
+            return "border-rose-100 bg-rose-50 text-rose-700";
+        }
+
+        if (extension == ".jpg" || extension == ".jpeg" || extension == ".png" || extension == ".webp")
+        {
+            return "border-violet-100 bg-violet-50 text-violet-700";
+        }
+
+        if (extension == ".zip" || extension == ".rar")
+        {
+            return "border-amber-100 bg-amber-50 text-amber-700";
+        }
+
+        return "border-slate-200 bg-slate-50 text-slate-600";
+    }
+
+    string GetFileType(string fileName)
+    {
+        var extension = System.IO.Path.GetExtension(fileName).Trim('.').ToUpperInvariant();
+        return string.IsNullOrWhiteSpace(extension) ? "FILE" : extension;
+    }
+
+    string GetOptionalText(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "Chưa nhập nội dung" : value;
+    }
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <section class="rounded-2xl border border-slate-200/60 bg-white/70 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <a asp-area="Admin" asp-controller="Report" asp-action="Index" class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 transition hover:bg-slate-200">
+                        Báo cáo
+                    </a>
+                    <span class="text-slate-300">/</span>
+                    <span class="text-brand-600">Chi tiết</span>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-950">Chi tiết báo cáo giáo viên</h1>
+                <p class="max-w-2xl text-xs leading-5 text-slate-500">
+                    Đọc nội dung giáo viên đã gửi và mở file đính kèm trực tiếp từ hệ thống.
+                </p>
+            </div>
+
+            <a asp-area="Admin" asp-controller="Report" asp-action="Index"
+               class="inline-flex w-fit items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                Quay lại danh sách
+            </a>
+        </div>
+    </section>
+
+    <section class="grid gap-4 lg:grid-cols-[22rem_1fr]">
+        <aside class="space-y-4">
+            <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+                <div class="flex items-center gap-3">
+                    @if (!string.IsNullOrWhiteSpace(report.TeacherAvatar))
+                    {
+                        <img src="@report.TeacherAvatar" alt="@report.TeacherName" class="h-12 w-12 rounded-full border border-slate-200 object-cover" />
+                    }
+                    else
+                    {
+                        <div class="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-sm font-bold text-slate-700">
+                            @GetInitials(report.TeacherName)
+                        </div>
+                    }
+                    <div>
+                        <p class="text-sm font-semibold text-slate-950">@report.TeacherName</p>
+                        <p class="mt-0.5 text-xs text-slate-500">@report.TeacherEmail</p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+                <p class="text-xs font-medium text-slate-500">Lớp báo cáo</p>
+                <p class="mt-2 text-base font-semibold text-slate-950">@report.ClassName</p>
+                <p class="mt-1 text-xs text-slate-500">@report.CourseCode - @report.CourseName</p>
+                <p class="mt-1 text-xs text-slate-500">@report.RoomName</p>
+            </article>
+
+            <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+                <div class="grid gap-3">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Loại đánh giá</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-950">@report.EvaluationTypeText</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Thời gian gửi</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-950">@report.SubmittedAt.ToString("HH:mm dd/MM/yyyy")</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Trạng thái</p>
+                        <p class="mt-1 text-sm font-semibold text-emerald-700">Đã đọc</p>
+                    </div>
+                </div>
+            </article>
+        </aside>
+
+        <div class="space-y-4">
+            <section class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm">
+                <h2 class="text-sm font-semibold text-slate-950">Nội dung đã dạy</h2>
+                <p class="mt-3 whitespace-pre-line rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
+                    @GetOptionalText(report.TaughtContent)
+                </p>
+            </section>
+
+            <section class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm">
+                <h2 class="text-sm font-semibold text-slate-950">Đánh giá lớp</h2>
+                <p class="mt-3 whitespace-pre-line rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
+                    @GetOptionalText(report.ClassEvaluation)
+                </p>
+            </section>
+
+            <section class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm">
+                <h2 class="text-sm font-semibold text-slate-950">Đề xuất tiếp theo</h2>
+                <p class="mt-3 whitespace-pre-line rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
+                    @GetOptionalText(report.NextPlan)
+                </p>
+            </section>
+
+            <section class="rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm">
+                <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-950">File đính kèm</h2>
+                        <p class="mt-0.5 text-xs text-slate-500">Admin có thể mở file Excel, Word, PDF, ảnh hoặc file nén từ đây.</p>
+                    </div>
+                    <span class="w-fit rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                        @report.AttachmentCount file
+                    </span>
+                </div>
+
+                @if (report.Attachments.Any())
+                {
+                    <div class="mt-4 grid gap-3 md:grid-cols-2">
+                        @foreach (var file in report.Attachments)
+                        {
+                            <article class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                                <div class="flex items-start gap-3">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border text-[11px] font-bold @GetFileClass(file.OriginalFileName)">
+                                        @GetFileType(file.OriginalFileName)
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-sm font-semibold text-slate-950" title="@file.OriginalFileName">@file.OriginalFileName</p>
+                                        <p class="mt-1 text-xs text-slate-500">@GetFileSize(file.Size)</p>
+                                        <div class="mt-3 flex flex-wrap gap-2">
+                                            <a asp-area="Admin" asp-controller="Report" asp-action="OpenFile" asp-route-id="@report.Id" asp-route-fileName="@file.StoredFileName" target="_blank"
+                                               class="inline-flex items-center rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">
+                                                Mở file
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+                        Báo cáo này không có file đính kèm.
+                    </div>
+                }
+            </section>
+        </div>
+    </section>
+</div>

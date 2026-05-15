@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "Liên hệ tư vấn";
+    ViewData["Description"] = "Đăng ký tư vấn lộ trình học tại Trung tâm Anh ngữ TMN. Nhận tư vấn IELTS, TOEIC, tiếng Anh giao tiếp và kiểm tra đầu vào.";
+    var courses = ViewBag.Courses as System.Collections.Generic.List<Courses> ?? new System.Collections.Generic.List<Courses>();
+    var selectedCourseId = Convert.ToInt64(ViewBag.SelectedCourseId ?? 0);
+    var consultationMessage = TempData["ConsultationMessage"]?.ToString();
+    var consultationType = TempData["ConsultationType"]?.ToString();
+}
+
+<section class="bg-white px-4 py-16 sm:px-6 lg:px-8">
+    <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,1fr)_430px] lg:items-start">
+        <div>
+            <span class="inline-flex items-center gap-2 rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-xs font-bold uppercase text-brand-700">
+                <i class="bi bi-chat-dots-fill"></i>
+                Tư vấn học tập
+            </span>
+            <h1 class="mt-6 max-w-3xl font-display text-4xl font-extrabold leading-tight text-slate-950 sm:text-5xl">
+                Nhận tư vấn lộ trình trước khi đăng ký lớp
+            </h1>
+            <p class="mt-5 max-w-3xl text-base leading-8 text-slate-600">
+                Hãy để lại mục tiêu học, trình độ hiện tại và khung giờ bạn có thể học. TMN sẽ gợi ý khóa học, ca học và cách bắt đầu phù hợp hơn.
+            </p>
+
+            <div class="mt-9 grid gap-4 md:grid-cols-3">
+                <div class="rounded-lg border border-slate-200 bg-slate-50 p-5">
+                    <i class="bi bi-telephone text-2xl text-brand-700"></i>
+                    <p class="mt-4 text-xs font-bold uppercase text-slate-500">Hotline</p>
+                    <p class="mt-2 font-bold text-slate-950">0971 217 556</p>
+                </div>
+                <div class="rounded-lg border border-slate-200 bg-slate-50 p-5">
+                    <i class="bi bi-envelope text-2xl text-emerald-600"></i>
+                    <p class="mt-4 text-xs font-bold uppercase text-slate-500">Email</p>
+                    <p class="mt-2 break-words font-bold text-slate-950">hello@tmnenglishcenter.com</p>
+                </div>
+                <div class="rounded-lg border border-slate-200 bg-slate-50 p-5">
+                    <i class="bi bi-clock-history text-2xl text-amber-600"></i>
+                    <p class="mt-4 text-xs font-bold uppercase text-slate-500">Phản hồi</p>
+                    <p class="mt-2 font-bold text-slate-950">Trong ngày làm việc</p>
+                </div>
+            </div>
+
+            <div class="mt-9 rounded-lg border border-slate-200 bg-slate-950 p-6 text-white">
+                <p class="text-sm font-bold uppercase text-blue-200">Bạn sẽ được hỗ trợ gì?</p>
+                <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                    <p class="flex gap-3 text-sm leading-6 text-slate-200"><i class="bi bi-check2-circle text-emerald-300"></i><span>Kiểm tra đầu vào và xác định trình độ hiện tại.</span></p>
+                    <p class="flex gap-3 text-sm leading-6 text-slate-200"><i class="bi bi-check2-circle text-emerald-300"></i><span>Gợi ý khóa học theo mục tiêu IELTS, TOEIC hoặc giao tiếp.</span></p>
+                    <p class="flex gap-3 text-sm leading-6 text-slate-200"><i class="bi bi-check2-circle text-emerald-300"></i><span>Chọn ca học phù hợp với lịch cá nhân.</span></p>
+                    <p class="flex gap-3 text-sm leading-6 text-slate-200"><i class="bi bi-check2-circle text-emerald-300"></i><span>Hướng dẫn tạo tài khoản học viên sau khi đăng ký.</span></p>
+                </div>
+            </div>
+        </div>
+
+        <aside class="lg:sticky lg:top-24">
+            <div class="rounded-lg border border-slate-200 bg-white shadow-soft">
+                <div class="border-b border-slate-200 px-6 py-5">
+                    <p class="text-xs font-bold uppercase text-brand-700">Biểu mẫu tư vấn</p>
+                    <h2 class="mt-2 text-xl font-extrabold text-slate-950">Thông tin liên hệ</h2>
+                </div>
+
+                <form asp-controller="Consultation" asp-action="Index" method="post" class="space-y-4 px-6 py-6">
+                    @if (!string.IsNullOrWhiteSpace(consultationMessage))
+                    {
+                        var alertClass = consultationType == "error"
+                            ? "border-red-200 bg-red-50 text-red-700"
+                            : "border-emerald-200 bg-emerald-50 text-emerald-700";
+
+                        <div class="rounded-lg border px-4 py-3 text-sm font-semibold @alertClass">
+                            @consultationMessage
+                        </div>
+                    }
+
+                    <div>
+                        <label for="FullName" class="mb-2 block text-sm font-semibold text-slate-700">Họ và tên</label>
+                        <input id="FullName" name="FullName" type="text" placeholder="Nhập họ và tên"
+                               value="@ViewBag.FullName"
+                               class="block w-full rounded-lg border-slate-200 bg-slate-50 px-4 py-3 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500" />
+                    </div>
+
+                    <div>
+                        <label for="Phone" class="mb-2 block text-sm font-semibold text-slate-700">Số điện thoại</label>
+                        <input id="Phone" name="Phone" type="tel" placeholder="Nhập số điện thoại"
+                               value="@ViewBag.Phone"
+                               class="block w-full rounded-lg border-slate-200 bg-slate-50 px-4 py-3 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500" />
+                    </div>
+
+                    <div>
+                        <label for="CourseId" class="mb-2 block text-sm font-semibold text-slate-700">Khóa học quan tâm</label>
+                        <select id="CourseId" name="CourseId" class="block w-full rounded-lg border-slate-200 bg-slate-50 px-4 py-3 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                            <option value="0" selected="@(selectedCourseId == 0)">Chọn khóa học</option>
+                            @foreach (var course in courses)
+                            {
+                                var courseText = string.IsNullOrWhiteSpace(course.CourseCode)
+                                    ? course.CourseName
+                                    : course.CourseCode + " - " + course.CourseName;
+
+                                <option value="@course.Id" selected="@(selectedCourseId == course.Id)">@courseText</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="AvailableTime" class="mb-2 block text-sm font-semibold text-slate-700">Khung giờ có thể học</label>
+                        <input id="AvailableTime" name="AvailableTime" type="text" placeholder="Ví dụ: tối thứ 2, 4, 6"
+                               value="@ViewBag.AvailableTime"
+                               class="block w-full rounded-lg border-slate-200 bg-slate-50 px-4 py-3 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500" />
+                    </div>
+
+                    <div>
+                        <label for="Note" class="mb-2 block text-sm font-semibold text-slate-700">Ghi chú</label>
+                        <textarea id="Note" name="Note" rows="4" placeholder="Mục tiêu học hoặc trình độ hiện tại"
+                                  class="block w-full rounded-lg border-slate-200 bg-slate-50 px-4 py-3 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">@ViewBag.Note</textarea>
+                    </div>
+
+                    <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700">
+                        Gửi yêu cầu tư vấn
+                        <i class="bi bi-arrow-right-circle"></i>
+                    </button>
+                </form>
+            </div>
+        </aside>
+    </div>
+</section>

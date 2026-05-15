@@ -1,0 +1,252 @@
+@model TTTA.Areas.Admin.Models.LoginReq
+
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập | Quản Trị Trung Tâm Anh Ngữ TMN</title>
+    <link rel="shortcut icon" href="/Favicon/favicon.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                },
+            },
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet" />
+    <link rel="stylesheet" href="~/admin/assets/css/styles.css" />
+    <style>
+        /* Custom animations for the background shapes */
+        @@keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob {
+            animation: blob 7s infinite;
+        }
+        .animation-delay-2000 {
+            animation-delay: 2s;
+        }
+        .animation-delay-4000 {
+            animation-delay: 4s;
+        }
+    </style>
+</head>
+
+<body data-page="login" class="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-brand-500 selection:text-white relative overflow-hidden">
+    
+    <!-- Background Decor -->
+    <div class="absolute inset-0 z-0 overflow-hidden bg-slate-50 flex justify-center items-center">
+        <div class="absolute top-0 -left-4 w-72 h-72 bg-brand-300 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob"></div>
+        <div class="absolute top-0 -right-4 w-72 h-72 bg-indigo-300 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-8 left-20 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <main class="relative z-10 flex min-h-screen items-center justify-center p-4">
+        
+        <section class="w-full max-w-md bg-white/80 backdrop-blur-xl rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/50 p-8 md:p-10 relative overflow-hidden">
+            <!-- Decorative line -->
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-500 via-indigo-500 to-purple-500"></div>
+
+            <div class="mb-10 text-center">
+                <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 shadow-lg shadow-brand-500/30 mb-6">
+                    <svg viewBox="0 0 640 640" class="h-8 w-8 text-white" aria-hidden="true" fill="currentColor">
+                        <path d="M80 259.8L289.2 345.9C299 349.9 309.4 352 320 352C330.6 352 341 349.9 350.8 345.9L593.2 246.1C602.2 242.4 608 233.7 608 224C608 214.3 602.2 205.6 593.2 201.9L350.8 102.1C341 98.1 330.6 96 320 96C309.4 96 299 98.1 289.2 102.1L46.8 201.9C37.8 205.6 32 214.3 32 224L32 520C32 533.3 42.7 544 56 544C69.3 544 80 533.3 80 520L80 259.8zM128 331.5L128 448C128 501 214 544 320 544C426 544 512 501 512 448L512 331.4L369.1 390.3C353.5 396.7 336.9 400 320 400C303.1 400 286.5 396.7 270.9 390.3L128 331.4z" />
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Chào mừng quay lại</h1>
+                <p class="mt-3 text-sm text-slate-500 font-medium">Vui lòng nhập thông tin đăng nhập quản trị để tiếp tục.</p>
+            </div>
+
+            <form id="adminLoginForm" asp-area="Admin" asp-controller="Login" asp-action="Index" method="post" class="space-y-6" novalidate>
+    @Html.AntiForgeryToken()
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="ModelOnly"
+             class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"></div>
+    }
+
+    <div class="space-y-1.5">
+        <label asp-for="Username" class="block text-sm font-semibold text-slate-700">Tên đăng nhập</label>
+        <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                <svg class="h-5 w-5 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </div>
+            <input asp-for="Username" id="username" autocomplete="username"
+                   class="block w-full rounded-xl border border-slate-200 bg-white/50 pl-11 pr-4 py-3.5 text-sm text-slate-900 shadow-sm outline-none backdrop-blur-sm transition-all focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
+                    />
+        </div>
+        <span asp-validation-for="Username" class="text-sm text-red-600"></span>
+    </div>
+
+    <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+            <label asp-for="Password" class="block text-sm font-semibold text-slate-700">Mật khẩu</label>
+            <a href="#" class="text-xs font-semibold text-brand-600 hover:text-brand-500 transition-colors">Quên mật khẩu?</a>
+        </div>
+
+        <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                <svg class="h-5 w-5 text-brand-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V7.75a4.5 4.5 0 1 0-9 0v2.75" />
+                    <rect x="4.75" y="10.5" width="14.5" height="9.75" rx="2.25" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14.25v2.25" />
+                </svg>
+            </div>
+
+            <input asp-for="Password" id="password" type="password" autocomplete="current-password"
+                   class="block w-full rounded-xl border border-slate-200 bg-white/50 pl-11 pr-12 py-3.5 text-sm text-slate-900 shadow-sm outline-none backdrop-blur-sm transition-all focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
+                   placeholder="••••••••" />
+
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                <button type="button" id="togglePassword" aria-label="Hiện mật khẩu" class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-600 transition-colors hover:bg-brand-100 hover:text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+                    <svg id="eyeIcon" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12S5.25 6.75 12 6.75 21.75 12 21.75 12 18.75 17.25 12 17.25 2.25 12 2.25 12Z" />
+                        <circle cx="12" cy="12" r="2.75" />
+                    </svg>
+                    <svg id="eyeSlashIcon" class="hidden h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.58 10.58A2.75 2.75 0 0 0 14.47 14.47" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.88 5.95A10.8 10.8 0 0 1 12 5.75c6.75 0 9.75 6.25 9.75 6.25a14.26 14.26 0 0 1-3.03 3.96" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.53 6.53A14.32 14.32 0 0 0 2.25 12S5.25 18.25 12 18.25c1.88 0 3.52-.49 4.94-1.22" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <span asp-validation-for="Password" class="text-sm text-red-600"></span>
+    </div>
+
+    <button type="submit"
+            class="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl shadow-lg shadow-brand-500/30 text-sm font-bold text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 transition-all active:scale-[0.98]">
+        Đăng nhập
+    </button>
+</form>
+        </section>
+        
+        <!-- Footer info -->
+        <div class="absolute bottom-6 left-0 right-0 text-center z-10">
+            <p class="text-xs font-medium text-slate-500">&copy; @DateTime.Now.Year Trung tâm Anh ngữ TMN.</p>
+        </div>
+    </main>
+
+    <div id="toastStack"
+         class="toast-stack fixed top-4 right-4 z-[70] flex w-[24rem] max-w-[calc(100vw-2rem)] flex-col gap-3"></div>
+
+    <script>
+        // Toggle password visibility
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const eyeSlashIcon = document.getElementById('eyeSlashIcon');
+
+        if (togglePassword) {
+            togglePassword.addEventListener('click', function () {
+                const isPassword = passwordInput.getAttribute('type') === 'password';
+                passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+
+                if (isPassword) {
+                    eyeIcon.classList.add('hidden');
+                    eyeSlashIcon.classList.remove('hidden');
+                    togglePassword.setAttribute('aria-label', 'Ẩn mật khẩu');
+                } else {
+                    eyeIcon.classList.remove('hidden');
+                    eyeSlashIcon.classList.add('hidden');
+                    togglePassword.setAttribute('aria-label', 'Hiện mật khẩu');
+                }
+            });
+        }
+
+        document.addEventListener("submit", function (event) {
+            var form = event.target;
+            if (!form || form.id !== "adminLoginForm") {
+                return;
+            }
+
+            var usernameField = form.querySelector("#username");
+            var passwordField = form.querySelector("#password");
+            var username = usernameField ? usernameField.value.trim() : "";
+            var password = passwordField ? passwordField.value.trim() : "";
+
+            if (!username || !password) {
+                event.preventDefault();
+                showToast("Vui lòng nhập tên đăng nhập và mật khẩu.", "error");
+                return;
+            }
+        });
+
+        // Setup toast function if not defined elsewhere
+        if (typeof showToast !== 'function') {
+            window.showToast = function(message, type) {
+                const toastStack = document.getElementById('toastStack');
+                if (!toastStack) return;
+                
+                const toast = document.createElement('div');
+                toast.className = `p-4 rounded-xl shadow-lg transform transition-all duration-300 translate-x-full opacity-0 flex items-center gap-3 ${type === 'error' ? 'bg-red-50 text-red-800 border-l-4 border-red-500' : 'bg-green-50 text-green-800 border-l-4 border-green-500'}`;
+                
+                const icon = type === 'error' 
+                    ? `<svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+                    : `<svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                
+                toast.innerHTML = `
+                    ${icon}
+                    <div class="flex-1 font-medium text-sm">${message}</div>
+                    <button class="text-slate-400 hover:text-slate-600 focus:outline-none" onclick="this.parentElement.remove()">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                `;
+                
+                toastStack.appendChild(toast);
+                
+                // Animate in
+                setTimeout(() => {
+                    toast.classList.remove('translate-x-full', 'opacity-0');
+                }, 10);
+                
+                // Auto remove
+                setTimeout(() => {
+                    toast.classList.add('translate-x-full', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 5000);
+            };
+        }
+
+        (function () {
+            var message = '@Html.Raw(TempData["ToastMessage"]?.ToString()?.Replace("'", "\\'"))';
+            var type = '@Html.Raw(TempData["ToastType"]?.ToString() ?? "info")';
+
+            if (message) {
+                setTimeout(() => showToast(message, type), 500); // Small delay for effect
+            }
+        })();
+    </script>
+</body>
+
+</html>

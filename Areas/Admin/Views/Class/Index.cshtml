@@ -1,0 +1,299 @@
+﻿@using TTTA.Areas.Admin.Models.Class
+@model ClassIndexViewModel
+
+@{
+    ViewData["Title"] = "Lớp học";
+    ViewData["NavId"] = "classes";
+
+    var search = Model.Search ?? string.Empty;
+    var status = Model.Status ?? string.Empty;
+
+    var totalClasses = Model.TotalItems;
+    var activeClasses = Model.ActiveCount;
+    var plannedClasses = Model.PlannedCount;
+    var startItem = Model.TotalItems == 0 ? 0 : ((Model.CurrentPage - 1) * Model.PageSize) + 1;
+    var endItem = Model.TotalItems == 0 ? 0 : Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalItems);
+
+    string GetStatusText(string value)
+    {
+        return value switch
+        {
+            "Active" => "Đang hoạt động",
+            "Planned" => "Sắp khai giảng",
+            "Inactive" => "Tạm dừng",
+            _ => string.IsNullOrWhiteSpace(value) ? "Chưa cập nhật" : value
+        };
+    }
+
+    string GetStatusClass(string value)
+    {
+        return value switch
+        {
+            "Active" => "bg-emerald-50 text-emerald-600 border-emerald-100",
+            "Planned" => "bg-amber-50 text-amber-600 border-amber-100",
+            "Inactive" => "bg-red-50 text-red-600 border-red-100",
+            _ => "bg-slate-100 text-slate-600 border-slate-200"
+        };
+    }
+
+    string GetScheduleText(List<CourseScheduleItemView>? schedules)
+    {
+        if (schedules == null || schedules.Count == 0)
+        {
+            return "Chưa xếp lịch";
+        }
+
+        var orderedSchedules = schedules
+            .OrderBy(x => x.StartTime)
+            .ToList();
+
+        var days = orderedSchedules
+            .Select(x => x.DayOfWeek switch
+            {
+                "Monday" => "Thứ hai",
+                "Tuesday" => "Thứ ba",
+                "Wednesday" => "Thứ tư",
+                "Thursday" => "Thứ năm",
+                "Friday" => "Thứ sáu",
+                "Saturday" => "Thứ bảy",
+                "Sunday" => "Chủ nhật",
+                _ => x.DayOfWeek
+            })
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct()
+            .ToList();
+
+        var startTime = orderedSchedules.First().StartTime.ToString("HH:mm");
+        return $"{string.Join(", ", days)} • {startTime}";
+    }
+}
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section class="flex flex-col gap-3 rounded-2xl border border-slate-200/60 bg-white/60 p-4 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Admin</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="m9 18 6-6-6-6" /></svg>
+                <span class="text-brand-600">Lớp học</span>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">Quản lý lớp học</h1>
+            
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a asp-area="Admin" asp-controller="Schedule" asp-action="Index" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" /><path d="M16 18h.01" /></svg>
+                Xem lịch
+            </a>
+            <a asp-area="Admin" asp-controller="Class" asp-action="CreateClass" class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand-500/20 transition-all hover:from-brand-700 hover:to-indigo-700">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                Tạo lớp học
+            </a>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Tổng số lớp</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@totalClasses</h3>
+            <p class="mt-1 text-[11px] text-slate-500">Theo bộ lọc hiện tại</p>
+        </article>
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Lớp đang hoạt động</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@activeClasses</h3>
+            <p class="mt-1 text-[11px] text-emerald-600">Đang diễn ra</p>
+        </article>
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Chờ xếp lịch</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@plannedClasses</h3>
+            <p class="mt-1 text-[11px] text-amber-600">Cần cập nhật thời khóa biểu</p>
+        </article>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+        <div class="border-b border-slate-100 bg-slate-50/50 px-4 py-3">
+            <div class="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Chức năng quản lý lớp học</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Tạo lịch kèm giáo viên, mở lớp theo lịch đã phân công và thêm học viên theo đăng ký.</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 rounded-md border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600">
+                    <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                    4 thao tác chính
+                </span>
+            </div>
+
+            <div class="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <a asp-area="Admin" asp-controller="Class" asp-action="CreateClass" class="flex min-h-[190px] flex-col rounded-xl border border-slate-200 bg-white px-4 py-4 transition-colors hover:bg-slate-50">
+                    <p class="text-[15px] font-semibold text-slate-900">Tạo lớp học</p>
+                    <p class="mt-2 text-[12px] leading-6 text-slate-500">Mở quy trình thiết lập cho một lớp học mới.</p>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Schedule" asp-action="Index" class="flex min-h-[190px] flex-col rounded-xl border border-slate-200 bg-white px-4 py-4 transition-colors hover:bg-slate-50">
+                    <p class="text-[15px] font-semibold text-slate-900">Lịch + giáo viên</p>
+                    <p class="mt-2 text-[12px] leading-6 text-slate-500">Phân công giáo viên ngay trên từng lịch học của khóa.</p>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Class" asp-action="AddStudentToClass" class="flex min-h-[190px] flex-col rounded-xl border border-slate-200 bg-white px-4 py-4 transition-colors hover:bg-slate-50">
+                    <p class="text-[15px] font-semibold text-slate-900">Thêm học viên</p>
+                    <p class="mt-2 text-[12px] leading-6 text-slate-500">Đưa học viên đã đăng ký lịch khóa học vào lớp phù hợp.</p>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Class" asp-action="TransferStudentClass" class="flex min-h-[190px] flex-col rounded-xl border border-slate-200 bg-white px-4 py-4 transition-colors hover:bg-slate-50">
+                    <p class="text-[15px] font-semibold text-slate-900">Chuyển lớp học viên</p>
+                    <p class="mt-2 text-[12px] leading-6 text-slate-500">Điều chuyển học viên giữa các lớp cùng khóa học khi phát sinh nhu cầu thực tế.</p>
+                </a>
+            </div>
+        </div>
+
+        <form method="get" asp-area="Admin" asp-controller="Class" asp-action="Index">
+            <input type="hidden" name="pageSize" value="@Model.PageSize" />
+            <div class="border-b border-slate-100 bg-white px-4 py-3">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex w-full max-w-lg items-center gap-2">
+                        <div class="relative w-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400">
+                                <path d="m21 21-4.34-4.34" />
+                                <circle cx="11" cy="11" r="8" />
+                            </svg>
+                            <input name="search" value="@search" class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all" placeholder="Tìm theo tên lớp hoặc giáo viên" />
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <select name="status" class="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="Active" selected="@(status == "Active")">Đang hoạt động</option>
+                            <option value="Planned" selected="@(status == "Planned")">Sắp khai giảng</option>
+                            <option value="Inactive" selected="@(status == "Inactive")">Tạm dừng</option>
+                        </select>
+                        <button type="submit" class="rounded-lg bg-slate-900 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-slate-800">
+                            Lọc
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-[13px]">
+                <thead class="border-b border-slate-200/60 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3">Lớp học</th>
+                        <th class="px-4 py-3 hidden sm:table-cell">Giáo viên</th>
+                        <th class="px-4 py-3 hidden md:table-cell">Học viên</th>
+                        <th class="px-4 py-3 hidden lg:table-cell">Lịch khóa</th>
+                        <th class="px-4 py-3">Trạng thái</th>
+                        <th class="px-4 py-3 text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            var statusClass = GetStatusClass(item.Status);
+                            var statusText = GetStatusText(item.Status);
+                            var scheduleText = GetScheduleText(item.Schedules);
+                            var studentCapacityText = item.MaxStudents > 0
+                                ? $"{item.CurrentStudentCount} / {item.MaxStudents}"
+                                : $"{item.CurrentStudentCount} / Chưa đặt";
+
+                            <tr class="group transition-colors hover:bg-slate-50/50">
+                                <td class="px-4 py-3">
+                                    <div>
+                                        <div class="font-semibold text-slate-900 transition-colors group-hover:text-brand-600">@item.ClassName</div>
+                                        <div class="text-[11px] text-slate-500 sm:hidden">@item.TeacherName</div>
+                                        <div class="text-[11px] text-slate-400 lg:hidden">@scheduleText</div>
+                                    </div>
+                                </td>
+                                <td class="hidden px-4 py-3 sm:table-cell">@item.TeacherName</td>
+                                <td class="hidden px-4 py-3 md:table-cell">@studentCapacityText</td>
+                                <td class="hidden px-4 py-3 lg:table-cell">@scheduleText</td>
+                                <td class="px-4 py-3">
+                                    <span class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold @statusClass">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                                        @statusText
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <div class="flex items-center justify-end gap-1">
+                                        <a asp-area="Admin" asp-controller="Class" asp-action="DetailsClass" asp-route-id="@item.Id" class="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-violet-50 hover:text-violet-600" title="Xem chi tiết lớp">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z" /><circle cx="12" cy="12" r="3" stroke-width="2" /></svg>
+                                        </a>
+                                        <a asp-area="Admin" asp-controller="Schedule" asp-action="Index" asp-route-courseId="@item.CourseId" asp-route-scheduleId="@(item.Schedules.FirstOrDefault()?.Id)" class="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-sky-50 hover:text-sky-600" title="Sửa lịch và giáo viên">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M22 21v-2a4 4 0 0 0-3-3.87" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                                        </a>
+                                        <a asp-area="Admin" asp-controller="Class" asp-action="AddStudentToClass" asp-route-classId="@item.Id" class="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-emerald-50 hover:text-emerald-600" title="Thêm học viên">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                                        </a>
+                                        <a asp-area="Admin" asp-controller="Class" asp-action="EditClass" asp-route-id="@item.Id" class="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-indigo-50 hover:text-indigo-600" title="Sửa lớp học">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 20h9" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" /></svg>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="px-4 py-8 text-center text-slate-500">
+                                Không có lớp học nào phù hợp.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="border-t border-slate-100 bg-white px-4 py-3">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-xs text-slate-500">
+                    Hiển thị @startItem đến @endItem trong tổng số @Model.TotalItems lớp học
+                </p>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <div class="flex items-center gap-1">
+                        <a asp-area="Admin"
+                           asp-controller="Class"
+                           asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-status="@Model.Status"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           asp-route-pageSize="@Model.PageSize"
+                           class="inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 @(Model.CurrentPage <= 1 ? "pointer-events-none opacity-50" : "")">
+                            Trước
+                        </a>
+
+                        @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                        {
+                            <a asp-area="Admin"
+                               asp-controller="Class"
+                               asp-action="Index"
+                               asp-route-search="@Model.Search"
+                               asp-route-status="@Model.Status"
+                               asp-route-page="@pageNumber"
+                               asp-route-pageSize="@Model.PageSize"
+                               class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-3 text-xs font-semibold transition-colors @(pageNumber == Model.CurrentPage ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 text-slate-600 hover:bg-slate-50")">
+                                @pageNumber
+                            </a>
+                        }
+
+                        <a asp-area="Admin"
+                           asp-controller="Class"
+                           asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-status="@Model.Status"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           asp-route-pageSize="@Model.PageSize"
+                           class="inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 @(Model.CurrentPage >= Model.TotalPages ? "pointer-events-none opacity-50" : "")">
+                            Sau
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,316 @@
+@using TTTA.Areas.Admin.Controllers
+@using TTTA.Areas.Admin.Models.Schedule
+@model ScheduleFormViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa lịch học";
+
+    ViewData["NavId"] = "schedule";
+
+    var scheduleGroups = ViewBag.ScheduleGroups as List<AdminScheduleGroupItem> ?? new List<AdminScheduleGroupItem>();
+    var formState = ViewBag.FormState as AdminScheduleFormState ?? new AdminScheduleFormState();
+    var dayOptions = new List<(string Value, string Label)>
+    {
+        ("Monday", "Thứ 2"),
+        ("Tuesday", "Thứ 3"),
+        ("Wednesday", "Thứ 4"),
+        ("Thursday", "Thứ 5"),
+        ("Friday", "Thứ 6"),
+        ("Saturday", "Thứ 7"),
+        ("Sunday", "Chủ nhật")
+    };
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <section class="flex flex-col gap-3 rounded-3xl border border-slate-200/70 bg-white px-5 py-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+        <div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">Chỉnh sửa lịch</h1>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a asp-area="Admin" asp-controller="Schedule" asp-action="Index" asp-route-courseId="@Model.SelectedCourseId"
+               class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                Danh sách lịch
+            </a>
+            @if (Model.ScheduleId.HasValue)
+            {
+                <a asp-area="Admin" asp-controller="Schedule" asp-action="Details" asp-route-courseId="@Model.SelectedCourseId" asp-route-id="@Model.ScheduleId"
+                   class="inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100">
+                    Xem chi tiết
+                </a>
+            }
+        </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+        <form method="get" asp-area="Admin" asp-controller="Schedule" asp-action="Edit" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
+            <label class="block">
+                <span class="mb-1.5 block text-xs font-medium text-slate-700">Khóa học</span>
+                <select name="courseId"
+                        class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10">
+                    @if (Model.CourseOptions.Any())
+                    {
+                        @foreach (var item in Model.CourseOptions)
+                        {
+                            <option value="@item.Id" selected="@(Model.SelectedCourseId == item.Id)">@item.CourseName (@item.CourseCode)</option>
+                        }
+                    }
+                    else
+                    {
+                        <option value="">Chưa có khóa học</option>
+                    }
+                </select>
+            </label>
+
+            <label class="block">
+                <span class="mb-1.5 block text-xs font-medium text-slate-700">Lịch</span>
+                <select name="id"
+                        class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                        @(scheduleGroups.Any() ? "" : "disabled")>
+                    @if (scheduleGroups.Any())
+                    {
+                        @foreach (var item in scheduleGroups)
+                        {
+                            <option value="@item.GroupId" selected="@(Model.ScheduleId == item.GroupId)">@item.GroupName | @item.PatternText</option>
+                        }
+                    }
+                    else
+                    {
+                        <option value="">Chưa có lịch</option>
+                    }
+                </select>
+            </label>
+
+            <button type="submit"
+                    class="inline-flex h-[42px] items-center justify-center rounded-xl border border-brand-200 bg-brand-50 px-4 text-[13px] font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100">
+                Chọn lịch
+            </button>
+        </form>
+    </section>
+
+    <section class="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_340px]">
+        <div class="space-y-5">
+            <section class="rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+                <div class="border-b border-slate-100 bg-slate-50/70 px-5 py-4">
+                    <h2 class="text-sm font-semibold text-slate-900">Biểu mẫu chỉnh sửa</h2>
+                </div>
+
+                @if (Model.SelectedCourse == null)
+                {
+                    <div class="p-5 text-sm text-slate-500">Chưa có khóa học để chỉnh sửa lịch.</div>
+                }
+                else if (!Model.ScheduleId.HasValue)
+                {
+                    <div class="space-y-3 p-5">
+                        <p class="text-sm text-slate-500">Khóa học này chưa có lịch để sửa.</p>
+                        <a asp-area="Admin" asp-controller="Schedule" asp-action="Create" asp-route-courseId="@Model.SelectedCourseId"
+                           class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800">
+                            Tạo lịch mới
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <form method="post" asp-area="Admin" asp-controller="Schedule" asp-action="SaveCourseSchedule" class="grid gap-5 p-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="scheduleId" value="@Model.ScheduleId" />
+                        <input type="hidden" name="CourseId" value="@Model.Request.CourseId" />
+
+                        <div class="space-y-3">
+                            <div class="rounded-2xl bg-slate-50 p-4">
+                                <p class="text-xs font-medium text-slate-500">Khóa học</p>
+                                <h3 class="mt-2 text-lg font-bold text-slate-900">@Model.SelectedCourse.CourseName</h3>
+                                <p class="mt-1 text-[11px] text-slate-500">Mã: @Model.SelectedCourse.CourseCode</p>
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 p-4">
+                                <p class="text-xs font-medium text-slate-500">Mã lịch</p>
+                                <p class="mt-2 text-2xl font-bold text-slate-900">#@Model.ScheduleId</p>
+                                <p class="mt-1 text-[11px] text-slate-500">Đang sửa lịch đã tạo</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-5">
+                            <label class="block">
+                                <span class="mb-1.5 block text-xs font-medium text-slate-700">Tên lịch</span>
+                                <input type="text"
+                                       name="GroupName"
+                                       value="@formState.GroupName"
+                                       class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10" />
+                            </label>
+
+                            <div>
+                                <span class="mb-2 block text-xs font-medium text-slate-700">Chọn thứ học</span>
+                                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                                    @foreach (var day in dayOptions)
+                                    {
+                                        var isChecked = formState.SelectedDays.Contains(day.Value);
+                                        <label class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                                            <input type="checkbox"
+                                                   name="SelectedDays"
+                                                   value="@day.Value"
+                                                   checked="@isChecked"
+                                                   class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                                            <span>@day.Label</span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+
+                            <label class="block">
+                                <span class="mb-1.5 block text-xs font-medium text-slate-700">Giáo viên phụ trách lịch</span>
+                                <select name="TeacherId"
+                                        class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                                        required>
+                                    <option value="">Chọn giáo viên</option>
+                                    @foreach (var teacher in Model.TeacherOptions)
+                                    {
+                                        <option value="@teacher.TeacherId" selected="@(formState.TeacherId == teacher.TeacherId)">
+                                            @teacher.TeacherName @(string.IsNullOrWhiteSpace(teacher.Specialization) ? "" : $" - {teacher.Specialization}")
+                                        </option>
+                                    }
+                                </select>
+                            </label>
+
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <label class="block">
+                                    <span class="mb-1.5 block text-xs font-medium text-slate-700">Giờ bắt đầu</span>
+                                    <input type="time" name="StartTime" value="@formState.StartTime.ToString("HH\\:mm")"
+                                           class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10" />
+                                </label>
+                                <label class="block">
+                                    <span class="mb-1.5 block text-xs font-medium text-slate-700">Giờ kết thúc</span>
+                                    <input type="time" name="EndTime" value="@formState.EndTime.ToString("HH\\:mm")"
+                                           class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10" />
+                                </label>
+                            </div>
+
+                            <div class="flex flex-wrap justify-end gap-2">
+                                <a asp-area="Admin" asp-controller="Schedule" asp-action="Create" asp-route-courseId="@Model.SelectedCourseId"
+                                   class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                                    Tạo lịch mới
+                                </a>
+                                <button type="submit"
+                                        class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800">
+                                    Cập nhật lịch
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                }
+            </section>
+        </div>
+
+        <aside class="space-y-5">
+            <section class="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+                <h2 class="text-sm font-semibold text-slate-900">Thao tác nhanh</h2>
+                @if (Model.ScheduleId.HasValue)
+                {
+                    <div class="mt-4 flex flex-col gap-2">
+                        <a asp-area="Admin"
+                           asp-controller="Schedule"
+                           asp-action="Details"
+                           asp-route-courseId="@Model.SelectedCourseId"
+                           asp-route-id="@Model.ScheduleId"
+                           class="inline-flex w-full items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100">
+                            Xem chi tiết
+                        </a>
+                        <form method="post"
+                              asp-area="Admin"
+                              asp-controller="Schedule"
+                              asp-action="DeleteCourseSchedule"
+                              class="schedule-delete-form"
+                              data-schedule-name="@formState.GroupName">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.ScheduleId" />
+                            <input type="hidden" name="courseId" value="@Model.Request.CourseId" />
+                            <button type="submit"
+                                    class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100">
+                                Xóa lịch
+                            </button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <p class="mt-4 text-sm text-slate-500">Chưa có lịch được chọn.</p>
+                }
+            </section>
+        </aside>
+    </section>
+</div>
+
+<div id="deleteScheduleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-sm"></div>
+    <div class="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+        <div class="flex items-start gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0 1 16.138 21H7.862a2 2 0 0 1-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3M4 7h16" />
+                </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+                <h3 class="text-lg font-semibold text-slate-950">Xóa lịch</h3>
+                <p id="deleteScheduleMessage" class="mt-1 text-sm leading-6 text-slate-500">
+                    Hành động này không thể hoàn tác.
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-5 flex justify-end gap-2">
+            <button type="button" id="cancelDeleteSchedule" class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                Hủy
+            </button>
+            <button type="button" id="confirmDeleteSchedule" class="inline-flex items-center justify-center rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-red-700">
+                Xóa lịch
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const modal = document.getElementById('deleteScheduleModal');
+        const message = document.getElementById('deleteScheduleMessage');
+        const confirmButton = document.getElementById('confirmDeleteSchedule');
+        const cancelButton = document.getElementById('cancelDeleteSchedule');
+        let pendingForm = null;
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingForm = null;
+        }
+
+        document.querySelectorAll('.schedule-delete-form').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                pendingForm = form;
+
+                const scheduleName = form.getAttribute('data-schedule-name') || 'lịch này';
+                message.textContent = 'Bạn có chắc muốn xóa ' + scheduleName + '? Hành động này không thể hoàn tác.';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+        });
+
+        confirmButton.addEventListener('click', function () {
+            if (pendingForm) {
+                pendingForm.submit();
+            }
+        });
+
+        cancelButton.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal || event.target === modal.firstElementChild) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    })();
+</script>

@@ -1,0 +1,173 @@
+@using TTTA.Areas.Teacher.Models.Profile
+@model TeacherProfileViewModel
+
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    ViewData["NavId"] = "profile";
+
+    var summary = Model.Summary;
+    var detail = Model.Detail;
+}
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section class="flex flex-col gap-3 rounded-2xl border border-slate-200/60 bg-white/70 p-5 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Teacher</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3">
+                    <path d="m9 18 6-6-6-6" />
+                </svg>
+                <span class="text-primary-700">Hồ sơ</span>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">Thông tin giáo viên</h1>
+            <p class="max-w-2xl text-xs text-slate-500">
+                Tổng quan hồ sơ cá nhân của giáo viên với bố cục gọn hơn, tập trung vào thông tin chính và các thao tác cần dùng.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a asp-area="Teacher" asp-controller="Profile" asp-action="EditProfile" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                Chỉnh sửa thông tin
+            </a>
+            <a asp-area="Teacher" asp-controller="Profile" asp-action="ChangePassword" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800">
+                Đổi mật khẩu
+            </a>
+        </div>
+    </section>
+
+    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Mã giáo viên</p>
+            <p class="mt-3 text-2xl font-bold text-slate-950">@summary.TeacherCode</p>
+            <p class="mt-1 text-xs text-slate-500">@detail.StatusText</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Kinh nghiệm</p>
+            <p class="mt-3 text-2xl font-bold text-slate-950">@summary.ExperienceText</p>
+            <p class="mt-1 text-xs text-slate-500">@detail.Specialization</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Lớp phụ trách</p>
+            <p class="mt-3 text-2xl font-bold text-slate-950">@summary.ManagedClasses</p>
+            <p class="mt-1 text-xs text-slate-500">@summary.ManagedLevels</p>
+        </article>
+
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Ca dạy chính</p>
+            <p class="mt-3 text-2xl font-bold text-slate-950">@summary.MainShiftName</p>
+            <p class="mt-1 text-xs text-slate-500">@summary.MainShiftTime</p>
+        </article>
+    </section>
+
+    <section class="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
+        <section class="space-y-5">
+            <article class="rounded-2xl border border-slate-200/60 bg-white p-5 shadow-sm">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    @if (!string.IsNullOrWhiteSpace(detail.Avatar))
+                    {
+                        <img src="@detail.Avatar" alt="@detail.FullName" class="h-24 w-24 rounded-3xl object-cover shadow-sm" />
+                    }
+                    else
+                    {
+                        <div class="flex h-24 w-24 items-center justify-center rounded-3xl bg-primary-100 text-3xl font-bold text-primary-700 shadow-sm">
+                            @detail.Initials
+                        </div>
+                    }
+
+                    <div class="flex-1 space-y-2">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-950">@detail.FullName</h2>
+                            <p class="text-sm text-slate-500">@detail.Specialization</p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <span class="inline-flex rounded-full border px-3 py-1 text-xs font-semibold @detail.StatusClass">
+                                @detail.StatusText
+                            </span>
+                            <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                                @detail.TeacherCode
+                            </span>
+                            <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                                @detail.MainShiftName - @detail.MainShiftTime
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200/60 bg-white p-5 shadow-sm">
+                <h2 class="text-sm font-semibold text-slate-900">Thông tin cá nhân</h2>
+                <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div class="rounded-xl bg-slate-50 px-4 py-3">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Họ và tên</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.FullName</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 px-4 py-3">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Tên đăng nhập</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.Username</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 px-4 py-3">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Email</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.Email</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 px-4 py-3">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Số điện thoại</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.Phone</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 px-4 py-3">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Ngày sinh</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.BirthDateText</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 px-4 py-3">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Ngày vào làm</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.JoinDateText</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 px-4 py-3 sm:col-span-2">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Địa chỉ</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.Address</p>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <section class="space-y-5">
+            <article class="rounded-2xl border border-slate-200/60 bg-white p-5 shadow-sm">
+                <h2 class="text-sm font-semibold text-slate-900">Thông tin chuyên môn</h2>
+                <div class="mt-4 space-y-3">
+                    <div class="rounded-xl bg-slate-50 px-4 py-3">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Chuyên môn</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.Specialization</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 px-4 py-3">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Nhóm lớp phụ trách</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.ClassLevelSummary</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 px-4 py-3">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Môn/lớp đang dạy</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.ClassNameSummary</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 px-4 py-3">
+                        <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Mức lương giờ</p>
+                        <p class="mt-1 text-sm font-semibold text-slate-900">@detail.HourlyRateText</p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200/60 bg-white p-5 shadow-sm">
+                <h2 class="text-sm font-semibold text-slate-900">Thao tác nhanh</h2>
+                <div class="mt-4 grid gap-3">
+                    <a asp-area="Teacher" asp-controller="Profile" asp-action="EditProfile" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition hover:border-primary-200 hover:bg-primary-50/40">
+                        <p class="text-sm font-semibold text-slate-900">Chỉnh sửa thông tin</p>
+                        <p class="mt-1 text-xs text-slate-500">Cập nhật họ tên, email, số điện thoại, địa chỉ, ngày sinh và ảnh đại diện.</p>
+                    </a>
+                    <a asp-area="Teacher" asp-controller="Profile" asp-action="ChangePassword" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition hover:border-primary-200 hover:bg-primary-50/40">
+                        <p class="text-sm font-semibold text-slate-900">Đổi mật khẩu</p>
+                        <p class="mt-1 text-xs text-slate-500">Chuyển sang màn hình riêng để cập nhật mật khẩu tài khoản giáo viên.</p>
+                    </a>
+                </div>
+            </article>
+        </section>
+    </section>
+</div>

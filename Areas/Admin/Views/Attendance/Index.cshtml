@@ -1,0 +1,222 @@
+@using TTTA.Areas.Admin.Models.Attendance
+@model AttendanceIndexViewModel
+
+@{
+    ViewData["Title"] = "Chấm công giáo viên";
+    ViewData["NavId"] = "attendance";
+
+    string GetStatusText(string value)
+    {
+        return value switch
+        {
+            "CheckedIn" => "Đã chấm công vào",
+            "Completed" => "Đã chấm công",
+            "Absent" => "Vắng mặt",
+            "NotMarked" => "Chưa chấm công",
+            _ => "Chưa cập nhật"
+        };
+    }
+
+    string GetStatusClass(string value)
+    {
+        return value switch
+        {
+            "CheckedIn" => "bg-sky-50 text-sky-600 border-sky-100",
+            "Completed" => "bg-emerald-50 text-emerald-600 border-emerald-100",
+            "Absent" => "bg-rose-50 text-rose-600 border-rose-100",
+            "NotMarked" => "bg-amber-50 text-amber-600 border-amber-100",
+            _ => "bg-slate-100 text-slate-600 border-slate-200"
+        };
+    }
+
+    string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "NA";
+        }
+
+        return new string(name
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(x => char.ToUpperInvariant(x[0]))
+            .ToArray());
+    }
+}
+
+<div class="max-w-7xl mx-auto space-y-5">
+    <section class="flex flex-col gap-3 rounded-2xl border border-slate-200/60 bg-white/60 p-4 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Admin</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="m9 18 6-6-6-6" /></svg>
+                <span class="text-brand-600">Chấm công giáo viên</span>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">Quản lý chấm công giáo viên</h1>
+            <p class="max-w-xl text-xs text-slate-500">
+                Trang này chỉ quản lý dữ liệu chấm công của giáo viên theo ngày, không còn hiển thị điểm danh học sinh.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <a asp-area="Admin" asp-controller="Attendance" asp-action="StudentSessions" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-slate-800">
+                Xem điểm danh học viên
+            </a>
+            <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-right shadow-sm">
+                <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Ngày đang xem</p>
+                <p class="mt-1 text-base font-semibold text-slate-900">@Model.TeacherFilter.AttendanceDate.ToString("dd/MM/yyyy")</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid gap-3 grid-cols-2 lg:grid-cols-4">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Lớp có lịch trong ngày</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@Model.Summary.TotalClasses</h3>
+            <p class="mt-1 text-[11px] text-slate-500">Theo dữ liệu phân công giáo viên</p>
+        </article>
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Đã chấm công vào</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@Model.Summary.SubmittedClasses</h3>
+            <p class="mt-1 text-[11px] text-sky-600">Giáo viên đã check-in</p>
+        </article>
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Chưa chấm công</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@Model.Summary.PendingClasses</h3>
+            <p class="mt-1 text-[11px] text-amber-600">Chưa có dữ liệu chấm công</p>
+        </article>
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Đã chấm công</p>
+            <h3 class="mt-2 text-2xl font-bold text-slate-900">@Model.Summary.SubmittedTeachers</h3>
+            <p class="mt-1 text-[11px] text-emerald-600">Giáo viên đã hoàn tất chấm công</p>
+        </article>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+        <div class="border-b border-slate-100 bg-slate-50/50 px-4 py-3">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Bộ lọc chấm công giáo viên</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Lọc riêng cho dữ liệu `TeacherAttendances`.</p>
+            </div>
+        </div>
+
+        <form method="get" asp-area="Admin" asp-controller="Attendance" asp-action="Index" class="px-4 py-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="relative min-w-[260px] flex-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400">
+                            <path d="m21 21-4.34-4.34" />
+                            <circle cx="11" cy="11" r="8" />
+                        </svg>
+                        <input name="teacherSearch" value="@Model.TeacherFilter.Search" class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all" placeholder="Tìm theo giáo viên, lớp hoặc khóa học..." />
+                </div>
+
+                <input name="attendanceDate" value="@Model.TeacherFilter.AttendanceDate.ToString("yyyy-MM-dd")" type="date" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all" />
+
+                <select name="teacherId" class="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all">
+                    <option value="">Tất cả giáo viên</option>
+                    @foreach (var item in Model.TeacherOptions)
+                    {
+                        <option value="@item.Id" selected="@(Model.TeacherFilter.TeacherId == item.Id)">@item.Name</option>
+                    }
+                </select>
+
+                <select name="classId" class="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all">
+                    <option value="">Tất cả lớp</option>
+                    @foreach (var item in Model.ClassOptions)
+                    {
+                        <option value="@item.Id" selected="@(Model.TeacherFilter.ClassId == item.Id)">@item.Name</option>
+                    }
+                </select>
+
+                <select name="teacherStatus" class="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="CheckedIn" selected="@(Model.TeacherFilter.Status == "CheckedIn")">Đã chấm công vào</option>
+                    <option value="Completed" selected="@(Model.TeacherFilter.Status == "Completed")">Đã chấm công</option>
+                    <option value="Absent" selected="@(Model.TeacherFilter.Status == "Absent")">Vắng mặt</option>
+                    <option value="NotMarked" selected="@(Model.TeacherFilter.Status == "NotMarked")">Chưa chấm công</option>
+                </select>
+
+                <button type="submit" class="whitespace-nowrap rounded-lg bg-slate-900 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-slate-800">
+                    Lọc
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+        <div class="border-b border-slate-100 bg-slate-50/50 px-4 py-3">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Danh sách chấm công giáo viên</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Theo dõi trạng thái chấm công vào và ra của giáo viên theo từng lớp trong ngày.</p>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-[13px]">
+                <thead class="border-b border-slate-200/60 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3">Giáo viên</th>
+                        <th class="px-4 py-3 hidden md:table-cell">Lớp phụ trách</th>
+                        <th class="px-4 py-3 hidden lg:table-cell">Thời gian chấm công</th>
+                        <th class="px-4 py-3">Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                    @if (Model.TeacherAttendances.Any())
+                    {
+                        @foreach (var item in Model.TeacherAttendances)
+                        {
+                            var statusText = GetStatusText(item.Status);
+                            var statusClass = GetStatusClass(item.Status);
+                            <tr class="group transition-colors hover:bg-slate-50/50">
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center gap-3">
+                                        @if (!string.IsNullOrWhiteSpace(item.TeacherAvatar))
+                                        {
+                                            <img src="@item.TeacherAvatar" alt="@item.TeacherName" class="h-8 w-8 rounded-full border border-slate-200 object-cover" />
+                                        }
+                                        else
+                                        {
+                                            <div class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-xs font-bold text-slate-700">
+                                                @GetInitials(item.TeacherName)
+                                            </div>
+                                        }
+                                        <div>
+                                            <div class="font-semibold text-slate-900 transition-colors group-hover:text-brand-600">@item.TeacherName</div>
+                                            <div class="text-[11px] text-slate-500">@(string.IsNullOrWhiteSpace(item.Specialization) ? "Chưa cập nhật bộ môn" : item.Specialization)</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="hidden px-4 py-3 md:table-cell">
+                                    <div class="font-medium text-slate-900">@item.ClassName</div>
+                                    <div class="text-[11px] text-slate-500">@item.CourseCode • @item.RoomName • Buổi @item.SessionNumber</div>
+                                </td>
+                                <td class="hidden px-4 py-3 lg:table-cell">
+                                    <div class="space-y-1">
+                                        <div class="font-medium text-slate-900">Vào: <span class="font-semibold">@item.CheckInAtText</span></div>
+                                        <div class="text-[12px] text-slate-600">Ra: <span class="font-medium">@item.CheckOutAtText</span></div>
+                                        <div class="inline-flex rounded-md bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-500">@item.AttendanceStatusText</div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold @statusClass">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                                        @statusText
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="px-4 py-8 text-center text-slate-500">
+                                Không có dữ liệu chấm công giáo viên cho ngày đã chọn.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

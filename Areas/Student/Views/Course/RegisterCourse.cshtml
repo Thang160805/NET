@@ -1,0 +1,137 @@
+@model TTTA.Areas.Student.Models.RegistrationCourse.RegistrationCourseResponse
+@{
+    Layout = "_StudentLayout";
+    ViewData["Title"] = "Đăng ký khóa học";
+}
+
+<div class="mx-auto max-w-5xl space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <a asp-area="Student" asp-controller="Course" asp-action="DetailCourse" asp-route-id="@Model.Request.CourseId" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5">
+                <path d="m15 18-6-6 6-6" />
+            </svg>
+            Quay lại chi tiết
+        </a>
+    </div>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+            <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="rounded-full bg-primary-50 px-2.5 py-0.5 text-[10px] font-semibold text-primary-700">@Model.CourseCode</span>
+                    <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">@Model.CourseLevel</span>
+                </div>
+                <h1 class="text-xl font-black tracking-tight text-slate-950">@Model.CourseName</h1>
+                <p class="text-xs leading-5 text-slate-500">@Model.ScheduleText</p>
+                <p class="text-xs leading-5 text-slate-500">Giáo viên: @Model.TeacherName</p>
+            </div>
+
+            <div class="grid gap-2 sm:grid-cols-3 lg:w-[420px]">
+                <div class="rounded-lg bg-slate-50 px-3 py-2.5">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Thời gian</p>
+                    <p class="mt-1 text-xs font-bold text-slate-950">@Model.TimeText</p>
+                </div>
+                <div class="rounded-lg bg-slate-50 px-3 py-2.5">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Sĩ số</p>
+                    <p class="mt-1 text-xs font-bold text-slate-950">@Model.SelectedStudentCount / @Model.MaxStudents</p>
+                </div>
+                <div class="rounded-lg bg-slate-50 px-3 py-2.5">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Còn trống</p>
+                    <p class="mt-1 text-xs font-bold text-slate-950">@Model.RemainingSlots chỗ</p>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.HasCurrentSelection)
+        {
+            <div class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                Lịch đang chọn: <span class="font-semibold">@Model.CurrentSelectionText</span>. Lưu form này để đổi sang lịch hiện tại.
+            </div>
+        }
+    </section>
+
+    <form method="post" asp-area="Student" asp-controller="Course" asp-action="SaveRegistrationCourse" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="CourseId" value="@Model.Request.CourseId" />
+        <input type="hidden" name="CourseScheduleId" value="@Model.Request.CourseScheduleId" />
+
+        <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div>
+                <h2 class="text-base font-bold text-slate-950">Thông tin học viên</h2>
+                <p class="mt-1 text-xs text-slate-500">Thông tin tài khoản hiện tại được dùng làm hồ sơ học viên.</p>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div class="rounded-lg bg-slate-50 px-3 py-2.5">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Học viên</p>
+                    <p class="mt-1 text-sm font-bold text-slate-950">@Model.StudentName</p>
+                </div>
+                <div class="rounded-lg bg-slate-50 px-3 py-2.5">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Liên hệ</p>
+                    <p class="mt-1 text-sm font-bold text-slate-950">@Model.StudentPhone</p>
+                </div>
+            </div>
+
+            <label class="block">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Trình độ</span>
+                <select name="Level" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-primary-500">
+                    @foreach (var level in Model.LevelOptions)
+                    {
+                        <option value="@level" selected="@(Model.Request.Level == level)">@level</option>
+                    }
+                </select>
+            </label>
+
+            <div class="border-t border-slate-100 pt-3">
+                <h2 class="text-base font-bold text-slate-950">Thông tin phụ huynh</h2>
+                <p class="mt-1 text-xs text-slate-500">Thông tin này được lưu vào hồ sơ phụ huynh của học viên.</p>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+                <label class="block">
+                    <span class="text-[11px] font-semibold text-slate-600">Họ tên phụ huynh</span>
+                    <input name="ParentFullName" value="@Model.Request.ParentFullName" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none transition focus:border-primary-500" />
+                </label>
+
+                <label class="block">
+                    <span class="text-[11px] font-semibold text-slate-600">Số điện thoại</span>
+                    <input name="ParentPhone" value="@Model.Request.ParentPhone" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none transition focus:border-primary-500" />
+                </label>
+
+                <label class="block">
+                    <span class="text-[11px] font-semibold text-slate-600">Email</span>
+                    <input name="ParentEmail" value="@Model.Request.ParentEmail" type="email" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none transition focus:border-primary-500" />
+                </label>
+
+                <label class="block">
+                    <span class="text-[11px] font-semibold text-slate-600">Quan hệ</span>
+                    <input name="Relationship" value="@Model.Request.Relationship" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none transition focus:border-primary-500" />
+                </label>
+            </div>
+
+            <label class="block">
+                <span class="text-[11px] font-semibold text-slate-600">Địa chỉ phụ huynh</span>
+                <input name="ParentAddress" value="@Model.Request.ParentAddress" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none transition focus:border-primary-500" />
+            </label>
+        </section>
+
+        <aside class="space-y-3">
+            <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="text-base font-bold text-slate-950">Xác nhận lịch</h2>
+                <div class="mt-3 space-y-2 text-xs text-slate-600">
+                    <p><span class="font-semibold text-slate-900">Lịch:</span> @Model.ScheduleText</p>
+                    <p><span class="font-semibold text-slate-900">Giáo viên:</span> @Model.TeacherName</p>
+                    <p><span class="font-semibold text-slate-900">Ngày gần nhất:</span> @Model.NextOccurrenceText</p>
+                    <p><span class="font-semibold text-slate-900">Giới hạn:</span> @Model.MinStudents - @Model.MaxStudents học viên</p>
+                </div>
+                <button type="submit" class="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800">
+                    Lưu lựa chọn lịch cụm
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </button>
+            </section>
+        </aside>
+    </form>
+</div>

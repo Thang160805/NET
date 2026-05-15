@@ -1,0 +1,277 @@
+@model TTTA.Models.Student.RegisterRequest
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng ký - Trung Tâm Anh Ngữ TMN</title>
+    <link rel="shortcut icon" href="/Favicon/favicon.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ["Plus Jakarta Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+                        display: ["Manrope", "ui-sans-serif", "system-ui", "sans-serif"]
+                    },
+                    colors: {
+                        brand: {
+                            50: "#eff6ff",
+                            100: "#dbeafe",
+                            500: "#2362eb",
+                            600: "#2362eb",
+                            700: "#1d4ed8",
+                            900: "#0f172a"
+                        }
+                    },
+                    boxShadow: {
+                        soft: "0 12px 30px rgba(15, 23, 42, 0.08)"
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+    <main class="min-h-screen px-4 py-4 sm:px-5 lg:px-6">
+        <div class="mx-auto w-full max-w-5xl">
+            <div class="mb-3 flex items-center justify-between">
+                <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-3 text-slate-900 transition hover:text-brand-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" class="h-9 w-9" aria-hidden="true">
+                        <path fill="#2362ebff" d="M80 259.8L289.2 345.9C299 349.9 309.4 352 320 352C330.6 352 341 349.9 350.8 345.9L593.2 246.1C602.2 242.4 608 233.7 608 224C608 214.3 602.2 205.6 593.2 201.9L350.8 102.1C341 98.1 330.6 96 320 96C309.4 96 299 98.1 289.2 102.1L46.8 201.9C37.8 205.6 32 214.3 32 224L32 520C32 533.3 42.7 544 56 544C69.3 544 80 533.3 80 520L80 259.8zM128 331.5L128 448C128 501 214 544 320 544C426 544 512 501 512 448L512 331.4L369.1 390.3C353.5 396.7 336.9 400 320 400C303.1 400 286.5 396.7 270.9 390.3L128 331.4z" />
+                    </svg>
+                    <span class="font-display text-sm font-extrabold uppercase tracking-[0.22em] sm:text-base">English Center TMN</span>
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700">
+                    <i class="bi bi-arrow-left"></i>
+                    Quay lại trang chủ
+                </a>
+            </div>
+
+            <div class="grid overflow-hidden rounded-[1.25rem] border border-slate-200 bg-white shadow-soft lg:grid-cols-[0.92fr_1.08fr]">
+                <section class="border-b border-slate-200 bg-slate-100 px-5 py-6 lg:border-b-0 lg:border-r lg:px-8 lg:py-8">
+                    <div class="max-w-sm">
+                        <span class="inline-flex rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 ring-1 ring-slate-200">
+                            Đăng ký học viên
+                        </span>
+                        <h1 class="mt-3 text-2xl font-black leading-tight text-slate-900">
+                            Tạo tài khoản học viên và lưu đủ hồ sơ ban đầu.
+                        </h1>
+                        <p class="mt-2.5 text-sm leading-6 text-slate-600">
+                            Sau khi đăng ký thành công, tài khoản sẽ được tạo với vai trò học viên và chuyển sang màn hình đăng nhập.
+                        </p>
+
+                        <div class="mt-5 space-y-2.5 text-[13px] text-slate-600">
+                            <div class="flex items-start gap-2.5">
+                                <i class="bi bi-check2-circle mt-0.5 text-brand-600"></i>
+                                <span>Đầy đủ họ tên, username, email, mật khẩu, ngày sinh.</span>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i class="bi bi-check2-circle mt-0.5 text-brand-600"></i>
+                                <span>Bổ sung số điện thoại và địa chỉ để tạo hồ sơ ban đầu.</span>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i class="bi bi-check2-circle mt-0.5 text-brand-600"></i>
+                                <span>Thông báo lỗi và thành công hiển thị ngay bằng toast.</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="px-5 py-6 sm:px-6 lg:px-8 lg:py-8">
+                    <div class="mx-auto w-full max-w-sm">
+                        <div>
+                            <h2 class="text-xl font-black text-slate-900">Tạo tài khoản</h2>
+                            <p class="mt-1.5 text-sm text-slate-500">Nhập đầy đủ thông tin bên dưới.</p>
+                        </div>
+
+                        <form id="studentRegisterForm" asp-action="Register" method="post" class="mt-5 space-y-3.5">
+                            @Html.AntiForgeryToken()
+
+                            <div>
+                                <label asp-for="FullName" class="mb-1.5 block text-sm font-semibold text-slate-700">Họ và tên</label>
+                                <input asp-for="FullName" id="fullName" placeholder="Nguyễn Văn A" autocomplete="name"
+                                       class="block w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-brand-500" />
+                            </div>
+
+                            <div>
+                                <label asp-for="Username" class="mb-1.5 block text-sm font-semibold text-slate-700">Tên đăng nhập</label>
+                                <input asp-for="Username" id="username" placeholder="nguyenvana" autocomplete="username"
+                                       class="block w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-brand-500" />
+                            </div>
+
+                            <div>
+                                <label asp-for="Email" class="mb-1.5 block text-sm font-semibold text-slate-700">Địa chỉ email</label>
+                                <input asp-for="Email" id="email" type="email" placeholder="name@example.com" autocomplete="email"
+                                       class="block w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-brand-500" />
+                            </div>
+
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <div class="mb-1.5 flex items-center justify-between gap-3">
+                                        <label asp-for="Password" class="block text-sm font-semibold text-slate-700">Mật khẩu</label>
+                                        <button type="button" id="togglePassword" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Hiện mật khẩu</button>
+                                    </div>
+                                    <input asp-for="Password" id="password" type="password" placeholder="Nhập mật khẩu" autocomplete="new-password"
+                                           class="block w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-brand-500" />
+                                </div>
+                                <div>
+                                    <div class="mb-1.5 flex items-center justify-between gap-3">
+                                        <label asp-for="ConfirmPassword" class="block text-sm font-semibold text-slate-700">Xác nhận mật khẩu</label>
+                                        <button type="button" id="toggleConfirmPassword" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Hiện mật khẩu</button>
+                                    </div>
+                                    <input asp-for="ConfirmPassword" id="confirmPassword" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password"
+                                           class="block w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-brand-500" />
+                                </div>
+                            </div>
+
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label asp-for="BirthOfDate" class="mb-1.5 block text-sm font-semibold text-slate-700">Ngày sinh</label>
+                                    <input asp-for="BirthOfDate" id="birthOfDate" type="date"
+                                           class="block w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-brand-500" />
+                                </div>
+                                <div>
+                                    <label asp-for="Phone" class="mb-1.5 block text-sm font-semibold text-slate-700">Số điện thoại</label>
+                                    <input asp-for="Phone" id="phone" type="tel" placeholder="0123456789" autocomplete="tel"
+                                           class="block w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-brand-500" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label asp-for="Address" class="mb-1.5 block text-sm font-semibold text-slate-700">Địa chỉ</label>
+                                <textarea asp-for="Address" id="address" rows="3" placeholder="Nhập địa chỉ hiện tại" autocomplete="street-address"
+                                          class="block w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-brand-500"></textarea>
+                            </div>
+
+                            <label for="terms" class="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px] text-slate-600">
+                                <input class="mt-1 rounded border-slate-300 text-brand-600 focus:ring-brand-500" type="checkbox" id="terms" required />
+                                <span>
+                                    Tôi đồng ý với <a href="#" class="font-semibold text-brand-600 hover:text-brand-700">Điều khoản</a> và <a href="#" class="font-semibold text-brand-600 hover:text-brand-700">Chính sách bảo mật</a>.
+                                </span>
+                            </label>
+
+                            <button class="inline-flex w-full items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700" type="submit">
+                                Đăng ký
+                            </button>
+
+                            <div class="text-center text-[13px] text-slate-500">
+                                Đã có tài khoản?
+                                <a asp-action="Login" class="font-semibold text-brand-600 hover:text-brand-700">Đăng nhập tại đây</a>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <div id="toastStack" class="fixed right-4 top-4 z-[70] flex w-[22rem] max-w-[calc(100vw-2rem)] flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        function bindPasswordToggle(buttonId, inputId) {
+            const button = document.getElementById(buttonId);
+            const input = document.getElementById(inputId);
+
+            if (!button || !input) {
+                return;
+            }
+
+            button.addEventListener("click", () => {
+                const isHidden = input.type === "password";
+                input.type = isHidden ? "text" : "password";
+                button.textContent = isHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+                button.setAttribute("aria-label", isHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+            });
+        }
+
+        bindPasswordToggle("togglePassword", "password");
+        bindPasswordToggle("toggleConfirmPassword", "confirmPassword");
+
+        document.addEventListener("submit", function (event) {
+            const form = event.target;
+            if (!form || form.id !== "studentRegisterForm") {
+                return;
+            }
+
+            const fullName = document.getElementById("fullName")?.value.trim() || "";
+            const username = document.getElementById("username")?.value.trim() || "";
+            const email = document.getElementById("email")?.value.trim() || "";
+            const password = document.getElementById("password")?.value.trim() || "";
+            const confirmPassword = document.getElementById("confirmPassword")?.value.trim() || "";
+            const birthOfDate = document.getElementById("birthOfDate")?.value.trim() || "";
+            const address = document.getElementById("address")?.value.trim() || "";
+
+            if (!fullName || !username || !email || !password || !confirmPassword || !birthOfDate || !address) {
+                event.preventDefault();
+                showToast("Vui lòng nhập đầy đủ thông tin bắt buộc.", "error");
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                event.preventDefault();
+                showToast("Mật khẩu xác nhận không khớp.", "error");
+            }
+        });
+
+        if (typeof window.showToast !== "function") {
+            window.showToast = function (message, type) {
+                const toastStack = document.getElementById("toastStack");
+                if (!toastStack || !message) return;
+
+                const isError = type === "error";
+                const toast = document.createElement("div");
+                toast.className = `pointer-events-auto flex items-center gap-3 rounded-xl border-l-4 p-4 shadow-lg transform transition-all duration-300 translate-x-full opacity-0 ${
+                    isError ? "border-red-500 bg-red-50 text-red-800" : "border-green-500 bg-green-50 text-green-800"
+                }`;
+
+                const icon = isError
+                    ? `<svg class="h-6 w-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+                    : `<svg class="h-6 w-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+
+                toast.innerHTML = `
+                    ${icon}
+                    <div class="flex-1 text-sm font-medium">${message}</div>
+                    <button type="button" class="text-slate-400 transition-colors hover:text-slate-600 focus:outline-none" aria-label="Đóng thông báo">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                `;
+
+                const removeToast = function () {
+                    toast.classList.add("translate-x-full", "opacity-0");
+                    window.setTimeout(function () { toast.remove(); }, 300);
+                };
+
+                toast.querySelector("button")?.addEventListener("click", removeToast);
+                toastStack.appendChild(toast);
+
+                window.setTimeout(function () {
+                    toast.classList.remove("translate-x-full", "opacity-0");
+                }, 10);
+
+                window.setTimeout(removeToast, 5000);
+            };
+        }
+
+        (function () {
+            const message = '@Html.Raw(TempData["ToastMessage"]?.ToString()?.Replace("\\", "\\\\").Replace("'", "\\'"))';
+            const type = '@Html.Raw(TempData["ToastType"]?.ToString() ?? "success")';
+
+            if (message) {
+                window.setTimeout(function () { window.showToast(message, type); }, 300);
+            }
+        })();
+    </script>
+</body>
+</html>

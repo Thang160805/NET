@@ -1,0 +1,299 @@
+@using TTTA.Areas.Admin.Controllers
+@model ReportIndexViewModel
+
+@{
+    ViewData["Title"] = "Báo cáo giáo viên";
+    ViewData["NavId"] = "reports";
+
+    var from = Model.TotalItems == 0 ? 0 : (Model.CurrentPage - 1) * Model.PageSize + 1;
+    var to = Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalItems);
+
+    string GetReadText(bool isRead) => isRead ? "Đã đọc" : "Chưa đọc";
+    string GetReadClass(bool isRead) => isRead
+        ? "border-emerald-100 bg-emerald-50 text-emerald-700"
+        : "border-amber-100 bg-amber-50 text-amber-700";
+
+    string GetEvaluationClass(string value)
+    {
+        return value switch
+        {
+            "CuoiBuoi" => "border-sky-100 bg-sky-50 text-sky-700",
+            "DinhKy" => "border-indigo-100 bg-indigo-50 text-indigo-700",
+            _ => "border-slate-200 bg-slate-50 text-slate-600"
+        };
+    }
+
+    string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "NA";
+        }
+
+        return new string(name
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(x => char.ToUpperInvariant(x[0]))
+            .ToArray());
+    }
+
+    string GetShortText(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "Chưa nhập nội dung";
+        }
+
+        value = value.Trim();
+        return value.Length > 120 ? value[..120] + "..." : value;
+    }
+}
+
+<div class="mx-auto max-w-7xl space-y-5">
+    <section class="rounded-2xl border border-slate-200/60 bg-white/70 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Admin</span>
+                    <span class="text-slate-300">/</span>
+                    <span class="text-brand-600">Báo cáo</span>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-950">Báo cáo giáo viên</h1>
+                <p class="max-w-2xl text-xs leading-5 text-slate-500">
+                    Theo dõi báo cáo giáo viên gửi sau buổi dạy, xem nội dung và mở các file đính kèm từ thư mục File.
+                </p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-right shadow-sm">
+                <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Cần đọc</p>
+                <p class="mt-1 text-2xl font-semibold text-slate-950">@Model.Summary.UnreadReports</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <article class="rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Tổng báo cáo</p>
+            <p class="mt-2 text-2xl font-semibold text-slate-950">@Model.Summary.TotalReports</p>
+        </article>
+        <article class="rounded-xl border border-amber-100 bg-amber-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-amber-700">Chưa đọc</p>
+            <p class="mt-2 text-2xl font-semibold text-amber-900">@Model.Summary.UnreadReports</p>
+        </article>
+        <article class="rounded-xl border border-emerald-100 bg-emerald-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-emerald-700">Đã đọc</p>
+            <p class="mt-2 text-2xl font-semibold text-emerald-900">@Model.Summary.ReadReports</p>
+        </article>
+        <article class="rounded-xl border border-blue-100 bg-blue-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-blue-700">Hôm nay</p>
+            <p class="mt-2 text-2xl font-semibold text-blue-900">@Model.Summary.TodayReports</p>
+        </article>
+        <article class="rounded-xl border border-indigo-100 bg-indigo-50 p-4 shadow-sm">
+            <p class="text-xs font-medium text-indigo-700">File đính kèm</p>
+            <p class="mt-2 text-2xl font-semibold text-indigo-900">@Model.Summary.AttachmentCount</p>
+        </article>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+        <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+            <h2 class="text-sm font-semibold text-slate-900">Bộ lọc báo cáo</h2>
+            <p class="mt-0.5 text-xs text-slate-500">Lọc theo giáo viên, lớp học, trạng thái đọc và thời gian gửi.</p>
+        </div>
+
+        <form method="get" asp-area="Admin" asp-controller="Report" asp-action="Index" class="px-4 py-3">
+            <div class="grid gap-2 lg:grid-cols-12">
+                <input name="search" value="@Model.Search"
+                       class="lg:col-span-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                       placeholder="Tìm giáo viên, lớp, khóa học, nội dung..." />
+
+                <select name="readStatus" class="lg:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="unread" selected="@(Model.ReadStatus == "unread")">Chưa đọc</option>
+                    <option value="read" selected="@(Model.ReadStatus == "read")">Đã đọc</option>
+                </select>
+
+                <select name="evaluationType" class="lg:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                    <option value="">Tất cả loại đánh giá</option>
+                    <option value="DinhKy" selected="@(Model.EvaluationType == "DinhKy")">Định kỳ</option>
+                    <option value="CuoiBuoi" selected="@(Model.EvaluationType == "CuoiBuoi")">Cuối buổi</option>
+                </select>
+
+                <select name="teacherId" class="lg:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                    <option value="">Tất cả giáo viên</option>
+                    @foreach (var item in Model.TeacherOptions)
+                    {
+                        <option value="@item.Id" selected="@(Model.TeacherId == item.Id)">@item.Name</option>
+                    }
+                </select>
+
+                <select name="classId" class="lg:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                    <option value="">Tất cả lớp</option>
+                    @foreach (var item in Model.ClassOptions)
+                    {
+                        <option value="@item.Id" selected="@(Model.ClassId == item.Id)">@item.Name</option>
+                    }
+                </select>
+
+                <button type="submit" class="lg:col-span-1 rounded-lg bg-slate-900 px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800">
+                    Lọc
+                </button>
+            </div>
+
+            <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:w-1/2">
+                <input name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" type="date"
+                       class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                <input name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" type="date"
+                       class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+            </div>
+        </form>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200/60 bg-white shadow-sm">
+        <div class="flex flex-col gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Danh sách báo cáo</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Bấm xem chi tiết để đọc nội dung và mở file Excel, Word, PDF hoặc ảnh.</p>
+            </div>
+            <span class="w-fit rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                @Model.TotalItems kết quả
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-[13px]">
+                <thead class="border-b border-slate-200/60 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3">Giáo viên</th>
+                        <th class="px-4 py-3">Lớp báo cáo</th>
+                        <th class="px-4 py-3">Nội dung</th>
+                        <th class="px-4 py-3">File</th>
+                        <th class="px-4 py-3">Trạng thái</th>
+                        <th class="px-4 py-3">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr class="align-top transition-colors hover:bg-slate-50/70">
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center gap-3">
+                                        @if (!string.IsNullOrWhiteSpace(item.TeacherAvatar))
+                                        {
+                                            <img src="@item.TeacherAvatar" alt="@item.TeacherName" class="h-9 w-9 rounded-full border border-slate-200 object-cover" />
+                                        }
+                                        else
+                                        {
+                                            <div class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-xs font-bold text-slate-700">
+                                                @GetInitials(item.TeacherName)
+                                            </div>
+                                        }
+                                        <div>
+                                            <div class="font-semibold text-slate-950">@item.TeacherName</div>
+                                            <div class="mt-0.5 text-[11px] text-slate-500">@item.TeacherEmail</div>
+                                            <div class="mt-0.5 text-[11px] text-slate-400">@item.SubmittedAt.ToString("HH:mm dd/MM/yyyy")</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="font-medium text-slate-900">@item.ClassName</div>
+                                    <div class="mt-1 text-[11px] text-slate-500">@item.CourseCode - @item.CourseName</div>
+                                    <div class="mt-1 text-[11px] text-slate-400">@item.RoomName</div>
+                                </td>
+                                <td class="max-w-sm px-4 py-3">
+                                    <span class="inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold @GetEvaluationClass(item.EvaluationType)">
+                                        @item.EvaluationTypeText
+                                    </span>
+                                    <p class="mt-2 text-xs leading-5 text-slate-600">@GetShortText(item.TaughtContent)</p>
+                                </td>
+                                <td class="px-4 py-3">
+                                    @if (item.AttachmentCount > 0)
+                                    {
+                                        <span class="inline-flex items-center rounded-md border border-sky-100 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+                                            @item.AttachmentCount file
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-slate-400">Không có file</span>
+                                    }
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold @GetReadClass(item.IsRead)">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                                        @GetReadText(item.IsRead)
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <a asp-area="Admin" asp-controller="Report" asp-action="Details" asp-route-id="@item.Id"
+                                       class="inline-flex items-center rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">
+                                        Xem chi tiết
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="px-4 py-10 text-center text-slate-500">
+                                Chưa có báo cáo giáo viên phù hợp.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="flex flex-col gap-3 border-t border-slate-100 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-[11px] text-slate-500">
+                Hiển thị <span class="font-medium text-slate-900">@from</span>
+                đến <span class="font-medium text-slate-900">@to</span>
+                trong tổng số <span class="font-medium text-slate-900">@Model.TotalItems</span> báo cáo
+            </p>
+
+            <div class="flex items-center gap-1">
+                @if (Model.CurrentPage > 1)
+                {
+                    <a asp-area="Admin" asp-controller="Report" asp-action="Index"
+                       asp-route-search="@Model.Search" asp-route-readStatus="@Model.ReadStatus" asp-route-evaluationType="@Model.EvaluationType"
+                       asp-route-teacherId="@Model.TeacherId" asp-route-classId="@Model.ClassId" asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                       asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))" asp-route-page="@(Model.CurrentPage - 1)" asp-route-pageSize="@Model.PageSize"
+                       class="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                        Trước
+                    </a>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == Model.CurrentPage)
+                    {
+                        <span class="rounded-md border border-brand-100 bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">@i</span>
+                    }
+                    else
+                    {
+                        <a asp-area="Admin" asp-controller="Report" asp-action="Index"
+                           asp-route-search="@Model.Search" asp-route-readStatus="@Model.ReadStatus" asp-route-evaluationType="@Model.EvaluationType"
+                           asp-route-teacherId="@Model.TeacherId" asp-route-classId="@Model.ClassId" asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                           asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))" asp-route-page="@i" asp-route-pageSize="@Model.PageSize"
+                           class="rounded-md px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                            @i
+                        </a>
+                    }
+                }
+
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <a asp-area="Admin" asp-controller="Report" asp-action="Index"
+                       asp-route-search="@Model.Search" asp-route-readStatus="@Model.ReadStatus" asp-route-evaluationType="@Model.EvaluationType"
+                       asp-route-teacherId="@Model.TeacherId" asp-route-classId="@Model.ClassId" asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                       asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))" asp-route-page="@(Model.CurrentPage + 1)" asp-route-pageSize="@Model.PageSize"
+                       class="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                        Sau
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+</div>
